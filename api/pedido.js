@@ -41,11 +41,17 @@ function recentHits(snap, nowMs) {
   return hits.filter((ms) => nowMs - ms < RATE_WINDOW_MS)
 }
 
-/** Procura o cliente pelo telefone em toda a base (clientes antigos não estão no índice) */
+/**
+ * Clientes antigos não estão no phoneIndex: procura o telefone nos formatos
+ * em que ele pode estar gravado (com ou sem o 9, com ou sem DDD e 55).
+ * Lê só os clientes que batem, não a base toda (o plano gratuito tem cota diária).
+ */
 async function findClientIdByPhone(db, key) {
-  const snap = await db.collection('clients').select('telefone').get()
-  const match = snap.docs.find((d) => phoneKey(d.get('telefone')) === key)
-  return match ? match.id : null
+  const ddd = key.slice(0, 2)
+  const last8 = key.slice(2)
+  const formats = [`${ddd}9${last8}`, key, `55${ddd}9${last8}`, `55${key}`, `9${last8}`, last8]
+  const snap = await db.collection('clients').where('telefone', 'in', formats).select('telefone').get()
+  return snap.empty ? null : snap.docs[0].id
 }
 
 function addressEntry(order) {

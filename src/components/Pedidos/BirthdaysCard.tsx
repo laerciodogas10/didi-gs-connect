@@ -2,9 +2,31 @@ import { useEffect, useState } from 'react'
 import { getClients } from '../../services/firebase/clients'
 import { UpcomingBirthday, birthdayMessage, upcomingBirthdays } from '../../domain/client'
 import { whatsappUrl } from '../../domain/order'
-import { cleanPhoneNumber } from '../../utils/formatters'
+import { cleanPhoneNumber, localDateKey } from '../../utils/formatters'
 
 const WEEK = 7
+const STORAGE_KEY = 'didigas-aniversariantes'
+
+/**
+ * Ler todos os clientes gasta uma leitura por cliente da cota diária do
+ * Firebase: a lista da semana é calculada uma vez por dia e guardada no aparelho.
+ */
+async function loadBirthdays(): Promise<UpcomingBirthday[]> {
+  const today = localDateKey(new Date())
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')
+    if (saved?.day === today) return saved.birthdays
+  } catch {
+    // sem cache: busca de novo
+  }
+  const birthdays = upcomingBirthdays(await getClients(), new Date(), WEEK)
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ day: today, birthdays }))
+  } catch {
+    // sem armazenamento: só busca de novo na próxima vez
+  }
+  return birthdays
+}
 
 function whenText(daysAway: number): string {
   if (daysAway === 0) return 'hoje'
@@ -17,8 +39,8 @@ export default function BirthdaysCard() {
   const [showWeek, setShowWeek] = useState(false)
 
   useEffect(() => {
-    getClients()
-      .then((clients) => setBirthdays(upcomingBirthdays(clients, new Date(), WEEK)))
+    loadBirthdays()
+      .then(setBirthdays)
       .catch((err) => console.error('Erro ao carregar aniversariantes:', err))
   }, [])
 
