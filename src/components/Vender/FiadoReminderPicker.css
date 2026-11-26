@@ -1,0 +1,109 @@
+.fiado-reminder {
+  margin-top: 12px;
+  background: #1c1c1e;
+  border-radius: 14px;
+  padding: 16px;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  overflow: hidden;
+}
+
+.fiado-reminder--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.fiado-reminder__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  color: #f5a623;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.fiado-reminder__header i {
+  font-size: 15px;
+}
+
+.fiado-reminder__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: #2c2c2e;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.fiado-reminder__field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  position: relative;
+  cursor: pointer;
+}
+
+.fiado-reminder__field + .fiado-reminder__field {
+  border-top: 1px solid #3a3a3c;
+}
+
+.fiado-reminder__field-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+/* Calendar icon - red like iOS */
+.fiado-reminder__field:first-child .fiado-reminder__field-icon {
+  background: #ff3b30;
+  color: #fff;
+}
+
+/* Clock icon - blue like iOS */
+.fiado-reminder__field:last-child .fiado-reminder__field-icon {
+  background: #007aff;
+  color: #fff;
+}
+
+.fiado-reminder__field-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.fiado-reminder__field-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: #f2f2f7;
+}
+
+.fiado-reminder__field-value {
+  font-size: 13px;
+  color: #007aff;
+  font-weight: 500;
+}
+
+/* Invisible input overlay - tappable full area */
+.fiado-reminder__input-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  -webkit-appearance: none;
+  font-size: 16px; /* Prevents zoom on iOS */
+}

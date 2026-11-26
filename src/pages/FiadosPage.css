@@ -1,0 +1,109 @@
+.fiado-info-card {
+  background: #fff;
+  border-left: 5px solid var(--fiado);
+}
+
+.fiados-page {
+  padding: var(--spacing-md);
+}
+
+.date-separator {
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--text-dark);
+  text-align: left;
+  padding: var(--spacing-md) 0 var(--spacing-xs) 0;
+  margin-top: var(--spacing-sm);
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--gray-border);
+}
+
+.list-item {
+  background: var(--white);
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-sm);
+  border: 1px solid var(--gray-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.fiado-client {
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--text-dark);
+}
+
+.fiado-details {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.fiado-value {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--danger);
+  margin-top: 4px;
+}
+
+.fiado-actions {
+  display: flex;
+  gap: var(--spacing-xs);
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.payment-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.btn-opcao-baixa {
+  width: 100%;
+  padding: var(--spacing-md);
+  margin-bottom: var(--spacing-sm);
+  border: 1px solid var(--gray-border);
+  border-radius: var(--radius-sm);
+  background: var(--gray-light);
+  font-weight: bold;
+  color: var(--text-dark);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  transition: background var(--transition-base);
+}
+
+.btn-opcao-baixa:hover:not(:disabled) {
+  background: #e5e7eb;
+}
+
+.btn-opcao-baixa:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-cancelar-modal {
+  margin-top: var(--spacing-md);
+  background: none;
+  border: none;
+  color: var(--danger);
+  font-weight: bold;
+  cursor: pointer;
+  padding: var(--spacing-sm);
+  transition: opacity var(--transition-base);
+}
+
+.btn-cancelar-modal:hover:not(:disabled) {
+  opacity: 0.7;
+}
+
+.btn-cancelar-modal:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

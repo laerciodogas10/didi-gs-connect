@@ -1,0 +1,131 @@
+.cadastro-page {
+  padding: var(--spacing-md);
+}
+
+.cadastro-search-field {
+  position: relative;
+}
+
+.cadastro-search-field .client-search-input {
+  padding-right: 72px;
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
+}
+
+.cadastro-paste-button {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  padding: 7px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: var(--white);
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cadastro-paste-button:active {
+  opacity: 0.8;
+}
+
+.cadastro-phone-field {
+  position: relative;
+}
+
+.cadastro-phone-field .phone-input {
+  padding-right: 72px;
+}
+
+.cadastro-paste-phone-button {
+  position: absolute;
+  bottom: 10px;
+  right: 8px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: var(--white);
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cadastro-paste-phone-button:active {
+  opacity: 0.8;
+}
+
+.client-count-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: #eaf3ff;
+  border: 1px solid #b9d7fa;
+  border-radius: var(--radius-md);
+  color: var(--primary);
+}
+
+.client-count-label {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.client-count-value {
+  margin-top: 2px;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.client-count-summary > i {
+  font-size: 24px;
+  opacity: 0.85;
+}
+
+.lista-selecao {
+  margin-top: var(--spacing-sm);
+  background: var(--white);
+  border: 1px solid var(--gray-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.item-selecao {
+  padding: var(--spacing-md);
+  border-bottom: 1px solid var(--gray-border);
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text-dark);
+  transition: background var(--transition-base);
+}
+
+.item-selecao:last-child {
+  border-bottom: none;
+}
+
+.item-selecao:hover {
+  background-color: var(--gray-light);
+}
+
+.item-selecao strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.item-selecao span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-sm);
+}

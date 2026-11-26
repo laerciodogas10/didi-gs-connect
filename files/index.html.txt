@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+  <head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+      :root { --primary: #2563eb; --header-bg: #1e3a8a; --bg-app: #f3f4f6; --white: #ffffff; --gray-light: #f9fafb; --gray-border: #e5e7eb; --text-dark: #1f2937; --text-muted: #9ca3af; --danger: #ef4444; --success: #16a34a; --Verde: #10b981; --Laranja: #f59e0b; --Azul: #3b82f6; --Roxo: #6366f1; --Agua: #60a5fa; --Fiado: #9ca3af; }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: var(--bg-app); padding-bottom: 80px; user-select: none; }
+      .hidden { display: none !important; }
+      .text-center { text-align: center; }
+      .flex { display: flex; }
+      .items-center { align-items: center; }
+      .justify-between { justify-content: space-between; }
+      .gap-2 { gap: 8px; }
+      .header { background-color: var(--header-bg); color: var(--white); padding: 12px 16px; position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 4px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; }
+      .header h1 { margin: 0; font-size: 18px; }
+      .btn-icon-header { background: rgba(255,255,255,0.1); border: none; color: white; padding: 6px 12px; border-radius: 20px; font-size: 12px; cursor: pointer; position: relative; }
+      .pending-indicator { position: absolute; top: -5px; right: -5px; background-color: var(--danger); color: white; border-radius: 50%; width: 18px; height: 18px; display: flex; justify-content: center; align-items: center; font-size: 10px; font-weight: bold; }
+      .icon-header { font-size: 20px; margin-right: 8px; color: white; }
+      .container { max-width: 500px; margin: 0 auto; padding: 12px; }
+      .card { background: var(--white); border-radius: 16px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid var(--gray-border); margin-bottom: 16px; }
+      .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      .produto-card { border-radius: 12px; padding: 12px; text-align: center; color: white; cursor: pointer; position: relative; overflow: hidden; height: 80px; display: flex; flex-direction: column; justify-content: center; transition: transform 0.1s; border: 3px solid transparent; }
+      .produto-card:active { transform: scale(0.96); }
+      .produto-card.selected { border-color: var(--primary); transform: scale(1.02); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+      .bg-Verde { background-color: var(--Verde); } .bg-Laranja { background-color: var(--Laranja); } .bg-Azul { background-color: var(--Azul); } .bg-Roxo { background-color: var(--Roxo); } .bg-Agua { background-color: var(--Agua); }
+      .label-title { font-size: 11px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 4px; display: block; }
+      .input-wrapper { position: relative; }
+      .input-field { width: 100%; padding: 14px; background: var(--gray-light); border: 1px solid var(--gray-border); border-radius: 12px; font-size: 16px; outline: none; color: var(--text-dark); }
+      .input-field:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37,99,235,0.2); }
+      .select-field { width: 100%; padding: 14px; background: var(--gray-light); border: 1px solid var(--gray-border); border-radius: 12px; font-size: 16px; outline: none; color: var(--text-dark); }
+      .qtd-control { display: flex; align-items: center; background: var(--gray-light); border: 1px solid var(--gray-border); border-radius: 12px; height: 50px; }
+      .btn-qtd { width: 40px; height: 100%; border: none; background: transparent; font-size: 20px; font-weight: bold; color: var(--text-muted); cursor: pointer; }
+      .btn-qtd.plus { color: var(--primary); }
+      .qtd-valor-texto { flex: 1; text-align: center; font-size: 20px; font-weight: 900; color: var(--text-dark); display: flex; align-items: center; justify-content: center; }
+      .btn-pagto { background: var(--white); border: 2px solid var(--gray-border); border-radius: 12px; height: 60px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-muted); transition: all 0.2s; font-size: 11px; font-weight: bold; flex-direction: column; gap: 2px; padding: 4px 2px; line-height: 1.1; }
+      .btn-pagto i { font-size: 20px; } .btn-pagto.selected { border-color: var(--primary); background-color: #eff6ff; color: var(--primary); }
+      .btn-action { width: 100%; background-color: var(--primary); color: white; border: none; padding: 16px; border-radius: 12px; font-size: 16px; font-weight: bold; margin-top: 16px; cursor: pointer; box-shadow: 0 4px 6px rgba(37,99,235,0.2); display: flex; align-items: center; justify-content: center; gap: 8px; }
+      .btn-action:active { transform: scale(0.98); background-color: #1e40af; }
+      .btn-action:disabled { opacity: 0.6; cursor: not-allowed; }
+      .nav-bottom { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--white); border-top: 1px solid var(--gray-border); height: 60px; display: flex; justify-content: space-around; align-items: center; z-index: 100; padding-bottom: env(safe-area-inset-bottom); }
+      .nav-item { background: none; border: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; font-size: 10px; font-weight: 700; text-transform: uppercase; width: 100%; cursor: pointer; }
+      .nav-item i { font-size: 20px; margin-bottom: 2px; } .nav-item.active { color: var(--primary); }
+      .stat-number { font-size: 28px; font-weight: 900; color: var(--text-dark); line-height: 1; }
+      .stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; }
+      .stat-highlight { color: var(--success); background: #dcfce7; padding: 4px 12px; border-radius: 20px; font-size: 14px; font-weight: bold; display: inline-block; margin-bottom: 8px; }
+      .list-item { background: var(--white); padding: 12px; border-radius: 12px; margin-bottom: 8px; border: 1px solid var(--gray-border); display: flex; justify-content: space-between; align-items: center; }
+      .riscado { text-decoration: line-through; opacity: 0.6; background-color: #fef2f2; }
+      .progress-bg { background: var(--bg-app); height: 8px; border-radius: 4px; width: 100%; overflow: hidden; margin-top: 4px; }
+      .progress-fill { height: 100%; border-radius: 4px; transition: width 0.5s; }
+      .fa-spin { animation: spin 1s linear infinite; }
+      @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+      .date-separator { font-size: 12px; font-weight: 900; color: var(--text-dark); text-align: left; padding: 12px 0 4px 0; margin-top: 8px; text-transform: uppercase; border-bottom: 1px solid var(--gray-border); }
+      .date-selector { display: flex; justify-content: space-between; align-items: center; padding: 0 0 16px 0; margin-bottom: 8px; color: var(--text-dark); }
+      .date-selector-btn { background: none; border: none; color: var(--primary); font-size: 18px; cursor: pointer; padding: 8px; transition: opacity 0.2s; }
+      .date-selector-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+      .date-display { font-weight: 900; font-size: 18px; }
+      .loc-info { font-size: 12px; padding: 4px 0 16px 0; color: var(--text-muted); font-weight: 600; border-bottom: 1px solid var(--gray-border); margin-bottom: 16px; }
+      .quick-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--white); border-radius: 16px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid var(--gray-border); margin-bottom: 16px; }
+      .quick-summary-item { text-align: center; padding: 8px; border-radius: 12px; background: var(--gray-light); }
+      .sub-pagto-container { display: flex; gap: 8px; margin-top: 8px; background: #f3f4f6; padding: 8px; border-radius: 12px; }
+      .btn-sub-pagto { flex: 1; padding: 10px; border: 2px solid var(--gray-border); border-radius: 10px; background: white; font-size: 12px; font-weight: bold; color: var(--text-muted); cursor: pointer; }
+      .btn-sub-pagto.selected { border-color: var(--primary); color: var(--primary); background: #eff6ff; }
+      .btn-danger { background-color: var(--danger); }
+      .btn-danger:active { background-color: #b91c1c; }
+      .lista-selecao { margin-top: 8px; background: var(--white); border: 1px solid var(--gray-border); border-radius: 12px; overflow: hidden; }
+      .item-selecao { padding: 12px; border-bottom: 1px solid var(--gray-border); cursor: pointer; font-size: 14px; color: var(--text-dark); }
+      .item-selecao:last-child { border-bottom: none; }
+      .item-selecao:hover { background-color: var(--gray-light); }
+      .item-selecao strong { display: block; margin-bottom: 2px; }
+      .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 200; display: flex; align-items: center; justify-content: center; }
+      .modal-content { background: var(--white); width: 90%; max-width: 350px; padding: 20px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.2); text-align: center; }
+      .btn-opcao-baixa { width: 100%; padding: 12px; margin-bottom: 8px; border: 1px solid var(--gray-border); border-radius: 8px; background: var(--gray-light); font-weight: bold; color: var(--text-dark); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+      .btn-opcao-baixa:hover { background: #e5e7eb; }
+      .btn-cancelar-modal { margin-top: 12px; background: none; border: none; color: var(--danger); font-weight: bold; cursor: pointer; }
+      
+      /* NOVOS ESTILOS PARA ANÁLISE */
+      .stat-toggle-container { display: flex; background: #e5e7eb; border-radius: 12px; padding: 4px; margin-bottom: 16px; }
+      .stat-toggle-btn { flex: 1; padding: 8px; border: none; background: none; font-weight: bold; color: var(--text-muted); border-radius: 8px; cursor: pointer; font-size: 13px; }
+      .stat-toggle-btn.active { background: var(--white); color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+      .rank-row { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--gray-border); }
+      .rank-pos { width: 24px; font-weight: 900; color: var(--primary); font-size: 14px; }
+      .rank-info { flex: 1; }
+      .rank-name { font-weight: bold; font-size: 14px; color: var(--text-dark); }
+      .rank-detail { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+      .rank-value { font-weight: 900; color: var(--text-dark); font-size: 13px; text-align: right; }
+      .tag-tipo { font-size: 10px; font-weight: bold; padding: 2px 6px; border-radius: 4px; background: #e0f2f1; color: #00695c; display: inline-block; margin-right: 4px; }
+    </style>
+  </head>
+  <body>
+    <!-- HEADER -->
+    <div class="header">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-droplet icon-header"></i> 
+        <h1>Didi Gás</h1>
+      </div>
+      <div class="flex gap-2">
+        <div id="pending-sales-icon" class="btn-icon-header hidden" onclick="sincronizarVendasPendentes()">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span id="pending-count" class="pending-indicator">0</span>
+        </div>
+        <button onclick="atualizarTudo()" class="btn-icon-header"><i class="fa-solid fa-rotate" id="icon-refresh"></i></button>
+      </div>
+    </div>
+    
+    <div class="container">
+      <!-- TELA VENDER -->
+      <div id="tela-vender">
+        <div class="quick-summary">
+           <div class="quick-summary-item">
+              <span class="stat-label">Vendas Hoje</span>
+              <!-- ALTERADO: Div simples para a lista -->
+              <div id="resumo-qtd-simples" style="margin-top:4px;">0</div>
+           </div>
+           <div class="quick-summary-item"><span class="stat-label">Última Venda (Hora)</span><div class="stat-number" style="color:var(--text-dark);" id="ultima-venda-hora">--:--</div></div>
+        </div>
+        <div class="card">
+          <div style="margin-bottom:8px;">
+            <label class="label-title">Cliente</label>
+            <div class="input-wrapper">
+               <input list="lista-clientes" id="input-cliente" class="input-field" placeholder="Buscar cliente..." oninput="aoDigitarTelefone(this)">
+               <div id="loading-clientes" class="hidden" style="position:absolute; right:12px; top:14px; color:var(--primary);"><i class="fa-solid fa-circle-notch fa-spin"></i></div>
+            </div>
+            <div id="feedback-busca" class="hidden" style="font-size:13px; color:var(--success); font-weight:800; margin-top:6px; background:#dcfce7; padding:8px; border-radius:8px;"></div>
+            <datalist id="lista-clientes"></datalist>
+          </div>
+          <div style="margin-bottom:16px;">
+            <label class="label-title">Tipo de Cliente</label>
+            <select id="select-tipo-cliente" class="select-field">
+              <option value="CASA">CASA</option>
+              <option value="LANCHONETE">LANCHONETE</option>
+              <option value="RESTAURANTE">RESTAURANTE</option>
+              <option value="PADARIA">PADARIA</option>
+              <option value="DOCERIA">DOCERIA</option>
+              <option value="MERCADINHO">MERCADINHO</option>
+              <option value="PIZZARIA">PIZZARIA</option>
+              <option value="CASA DE BOLO">CASA DE BOLO</option>
+              <option value="GRANJA">GRANJA</option>
+              <option value="OUTROS">OUTROS</option>
+            </select>
+          </div>
+          <div id="localizacaoStatus" class="loc-info"><i class="fa-solid fa-location-crosshairs"></i> GPS pronto...</div>
+          <input type="hidden" id="latitude" value=""><input type="hidden" id="longitude" value="">
+          <div style="margin-bottom:16px;">
+            <label class="label-title">Produto</label>
+            <div class="grid-2" id="grid-produtos"><div class="text-center text-gray-400 p-4" style="grid-column: span 2;">Carregando Produtos...</div></div>
+          </div>
+          <div class="flex gap-2" style="margin-bottom:16px;">
+            <div style="width:35%;">
+               <label class="label-title">Qtd</label>
+               <div class="qtd-control">
+                 <button onclick="alterarQtd(-1)" class="btn-qtd">-</button>
+                 <div id="display-qtd" class="qtd-valor-texto">1</div>
+                 <button onclick="alterarQtd(1)" class="btn-qtd plus">+</button>
+               </div>
+            </div>
+            <div style="width:65%;">
+               <label class="label-title">Pagamento</label>
+               <div class="grid-4">
+                 <button onclick="selecionarPagto('Dinheiro', this)" class="btn-pagto selected"><i class="fa-solid fa-money-bill"></i>Dinheiro</button>
+                 <button onclick="selecionarPagto('Pix', this)" class="btn-pagto"><i class="fa-brands fa-pix"></i>Pix</button>
+                 <button onclick="selecionarPagto('Cartão', this)" class="btn-pagto" id="btn-cartao-master"><i class="fa-solid fa-credit-card"></i>Cartão</button>
+                 <button onclick="selecionarPagto('Fiado', this)" class="btn-pagto"><i class="fa-solid fa-calendar-days"></i>Fiado</button>
+               </div>
+            </div>
+          </div>
+          <div id="sub-pagto-cartao" class="hidden">
+            <label class="label-title">Tipo de Cartão</label>
+            <div class="sub-pagto-container">
+               <button onclick="selecionarSubPagto('Crédito', this)" class="btn-sub-pagto">CRÉDITO</button>
+               <button onclick="selecionarSubPagto('Débito', this)" class="btn-sub-pagto">DÉBITO</button>
+            </div>
+          </div>
+          <input type="hidden" id="input-valor"><input type="hidden" id="input-custo"> 
+          <button id="btn-registrar" onclick="tentarRegistrar()" class="btn-action">CONFIRMAR VENDA</button>
+        </div>
+      </div>
+      <!-- TELA HISTORICO -->
+      <div id="tela-historico" class="hidden">
+         <div id="lista-historico"><div class="text-center" style="color:var(--text-muted); padding:20px;">Carregando...</div></div>
+      </div>
+      <!-- TELA FIADOS -->
+      <div id="tela-fiados" class="hidden">
+         <div class="card" style="background: #fff; border-left: 5px solid var(--Fiado);">
+            <div style="font-weight: bold; color: var(--text-dark); margin-bottom: 4px;">Gestão de Fiados</div>
+            <div style="font-size: 12px; color: var(--text-muted);">Clique em "Dar Baixa" para receber.</div>
+         </div>
+         <div id="lista-fiados"><div class="text-center" style="color:var(--text-muted); padding:20px;">Carregando...</div></div>
+      </div>
+      <!-- TELA ESTATÍSTICAS -->
+      <div id="tela-estatisticas" class="hidden">
+         <div class="stat-toggle-container">
+            <button onclick="alternarVisaoEstatistica('resumo')" id="btn-tab-resumo" class="stat-toggle-btn active">Resumo Diário</button>
+            <button onclick="alternarVisaoEstatistica('analise')" id="btn-tab-analise" class="stat-toggle-btn">Análise Avançada</button>
+         </div>
+
+         <!-- SEÇÃO 1: RESUMO DIÁRIO -->
+         <div id="secao-resumo-diario">
+             <div class="date-selector">
+                <button onclick="mudarDataEstatisticas(-1)" class="date-selector-btn"><i class="fa-solid fa-chevron-left"></i></button>
+                <span class="date-display" id="data-estatisticas-display">Hoje</span>
+                <button onclick="mudarDataEstatisticas(1)" class="date-selector-btn" id="btn-next-day" disabled><i class="fa-solid fa-chevron-right"></i></button>
+             </div>
+             <div class="card text-center">
+                <span class="stat-highlight">Lucro Líquido (Dia)</span>
+                <div class="stat-number" style="color:var(--success); font-size:42px; margin:10px 0;" id="stats-lucro">R$ ...</div>
+                <div class="grid-2" style="margin-top:20px; border-bottom: 1px solid var(--gray-border); padding-bottom: 16px; margin-bottom: 16px;">
+                    <div style="background:var(--bg-app); padding:10px; border-radius:12px;">
+                        <div class="stat-label">Faturamento BRUTO</div>
+                        <div style="font-weight:bold; font-size:18px; color:var(--text-dark);" id="stats-faturamento-bruto">R$ ...</div>
+                    </div>
+                    <div style="background:var(--bg-app); padding:10px; border-radius:12px;">
+                        <div class="stat-label">Faturamento Recebido</div>
+                        <div style="font-weight:bold; font-size:18px;" id="stats-faturamento-liquido">R$ ...</div>
+                    </div>
+                </div>
+                <!-- DETALHAMENTO DE PRODUTOS VENDIDOS -->
+                <div style="background:var(--bg-app); padding:10px; border-radius:12px; margin-bottom: 8px;">
+                    <div class="stat-label">Produtos Vendidos</div>
+                    <div id="stats-qtd" style="margin-top:8px; display:flex; flex-wrap:wrap; justify-content:center; gap:6px;">0</div>
+                </div>
+                <div style="background:var(--bg-app); padding:10px; border-radius:12px; margin-top: 8px;">
+                    <div class="stat-label">Fiados Recebidos (Hoje)</div>
+                    <div style="font-weight:bold; font-size:18px; color:var(--success);" id="stats-recebido-fiado">R$ ...</div>
+                    <div id="lista-recebimentos-detalhe" class="hidden" style="margin-top:10px; border-top:1px solid #ddd; padding-top:8px;"></div>
+                </div>
+             </div>
+             <div class="card">
+                <div class="label-title" style="margin-bottom:12px;">Meios de Pagamento (Dia)</div>
+                <div style="margin-bottom:12px;"><div class="flex justify-between" style="font-size:13px; font-weight:bold;"><span><i class="fa-solid fa-money-bill" style="color:var(--success)"></i> Dinheiro</span><span id="stats-din">R$ 0</span></div><div class="progress-bg"><div class="progress-fill" style="background:var(--success); width:0%" id="bar-din"></div></div></div>
+                <div style="margin-bottom:12px;"><div class="flex justify-between" style="font-size:13px; font-weight:bold;"><span><i class="fa-brands fa-pix" style="color:teal"></i> Pix</span><span id="stats-pix">R$ 0</span></div><div class="progress-bg"><div class="progress-fill" style="background:teal; width:0%" id="bar-pix"></div></div></div>
+                <div><div class="flex justify-between" style="font-size:13px; font-weight:bold;"><span><i class="fa-solid fa-credit-card" style="color:var(--primary)"></i> Cartão</span><span id="stats-cartao">R$ 0</span></div><div class="progress-bg"><div class="progress-fill" style="background:var(--primary); width:0%" id="bar-cartao"></div></div></div>
+                 <div style="margin-top:12px;"><div class="flex justify-between" style="font-size:13px; font-weight:bold;"><span><i class="fa-solid fa-calendar-days" style="color:var(--Fiado)"></i> Fiado</span><span id="stats-fiado">R$ 0</span></div></div>
+             </div>
+             <div class="card" style="background:#e0f2f1; border-color:#26a69a;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                   <span class="label-title" style="color:#00796b; margin-bottom:0;">Resumo Mensal</span>
+                   <div style="display:flex; align-items:center; gap:8px;">
+                      <button onclick="mudarMesEstatisticas(-1)" style="background:none; border:none; color:#00796b; cursor:pointer; font-size:14px; padding:4px;"><i class="fa-solid fa-chevron-left"></i></button>
+                      <span id="mes-display" style="color:#00796b; font-weight:900; font-size:14px; min-width:80px; text-align:center;">...</span>
+                      <button onclick="mudarMesEstatisticas(1)" id="btn-next-month" style="background:none; border:none; color:#00796b; cursor:pointer; font-size:14px; padding:4px;" disabled><i class="fa-solid fa-chevron-right"></i></button>
+                   </div>
+                </div>
+                <div class="grid-2 gap-2" style="margin-bottom:12px;">
+                    <div style="background:white; padding:10px; border-radius:12px;"><div class="stat-label">Total Gás (Qtd)</div><div style="font-weight:bold; font-size:18px; color:var(--primary);" id="mes-qtd">...</div></div>
+                    <div style="background:white; padding:10px; border-radius:12px;"><div class="stat-label">Dinheiro Total</div><div style="font-weight:bold; font-size:18px; color:var(--success);" id="mes-dinheiro">R$ ...</div></div>
+                </div>
+                <div class="grid-2 gap-2">
+                    <div style="background:white; padding:10px; border-radius:12px;"><div class="stat-label">Total Pix</div><div style="font-weight:bold; font-size:18px; color:teal;" id="mes-pix">R$ ...</div></div>
+                    <div style="background:white; padding:10px; border-radius:12px;"><div class="stat-label">Total Cartão</div><div style="font-weight:bold; font-size:18px; color:var(--primary);" id="mes-cartao">R$ ...</div></div>
+                </div>
+                 <div style="background:white; padding:10px; border-radius:12px; margin-top: 8px;"><div class="stat-label">Total Fiado</div><div style="font-weight:bold; font-size:18px; color:var(--Fiado);" id="mes-fiado">R$ ...</div></div>
+             </div>
+         </div>
+
+         <!-- SEÇÃO 2: ANÁLISE AVANÇADA -->
+         <div id="secao-analise-avancada" class="hidden">
+            <!-- (Conteúdo mantido igual) -->
+            <div class="card">
+               <label class="label-title">Filtro de Período</label>
+               <select id="filtro-analise" class="select-field" onchange="verificarFiltroCustomizado()">
+                  <option value="MES_ATUAL">Mês Atual</option>
+                  <option value="3_MESES">Últimos 3 Meses</option>
+                  <option value="CUSTOM">Personalizado</option>
+               </select>
+               <div id="area-datas-custom" class="hidden grid-2" style="margin-top:8px;">
+                   <input type="date" id="analise-inicio" class="input-field">
+                   <input type="date" id="analise-fim" class="input-field">
+               </div>
+               <button onclick="carregarAnalise()" class="btn-action" style="margin-top:10px; padding:10px; font-size:14px;"><i class="fa-solid fa-magnifying-glass"></i> Analisar</button>
+            </div>
+            
+            <div id="container-resultados-analise" class="hidden">
+                <div class="card">
+                    <div class="label-title" style="border-bottom:1px solid #eee; padding-bottom:8px; margin-bottom:8px;"><i class="fa-solid fa-trophy" style="color:#f59e0b;"></i> Top Clientes</div>
+                    <div id="lista-rank-clientes">Carregando...</div>
+                </div>
+                <div class="card">
+                    <div class="label-title" style="border-bottom:1px solid #eee; padding-bottom:8px; margin-bottom:8px;"><i class="fa-solid fa-shop" style="color:var(--primary);"></i> Análise por Tipo</div>
+                    <div id="lista-rank-tipos">Carregando...</div>
+                </div>
+                <div class="card">
+                    <div class="label-title" style="border-bottom:1px solid #eee; padding-bottom:8px; margin-bottom:8px;"><i class="fa-solid fa-tag" style="color:var(--success);"></i> Valores Mais Vendidos</div>
+                    <div id="lista-rank-precos">Carregando...</div>
+                </div>
+                <div class="card">
+                    <div class="label-title" style="border-bottom:1px solid #eee; padding-bottom:8px; margin-bottom:8px;"><i class="fa-solid fa-users" style="color:var(--Roxo);"></i> Frequência de Clientes</div>
+                    <div class="grid-2 gap-2" style="margin-bottom:12px;">
+                        <div style="background:var(--gray-light); padding:10px; border-radius:8px; text-align:center;">
+                             <div style="font-size:10px; font-weight:bold; color:var(--text-muted);">NOVOS NO PERÍODO</div>
+                             <div id="analise-novos" style="font-size:18px; font-weight:900; color:var(--success);">0</div>
+                        </div>
+                        <div style="background:var(--gray-light); padding:10px; border-radius:8px; text-align:center;">
+                             <div style="font-size:10px; font-weight:bold; color:var(--text-muted);">RECORRENTES</div>
+                             <div id="analise-recorrentes" style="font-size:18px; font-weight:900; color:var(--primary);">0</div>
+                        </div>
+                    </div>
+                    <div class="label-title" style="color:var(--danger); margin-top:16px;">⚠️ Clientes Sumidos (+60 dias)</div>
+                    <div id="lista-sumidos" style="max-height:200px; overflow-y:auto;"></div>
+                </div>
+            </div>
+         </div>
+      </div>
+
+      <!-- TELA CADASTRO -->
+      <div id="tela-cadastro" class="hidden">
+         <div class="card">
+            <h2 style="font-size: 18px; font-weight: bold; margin-bottom: 20px; border-bottom: 1px solid var(--gray-border); padding-bottom: 10px;">Cadastro de Cliente</h2>
+            <div style="margin-bottom:12px; border-bottom:1px solid var(--gray-border); padding-bottom:12px;">
+              <label class="label-title">Buscar para Editar</label>
+              <div class="input-wrapper">
+                 <input list="lista-clientes" class="input-field" placeholder="Buscar..." oninput="aoBuscarClienteEdicao(this)">
+                 <div id="loading-edicao" class="hidden" style="position:absolute; right:12px; top:14px; color:var(--primary);"><i class="fa-solid fa-circle-notch fa-spin"></i></div>
+              </div>
+              <div id="lista-duplicados" class="hidden"></div>
+            </div>
+            <input type="hidden" id="cad-nome-original">
+            <div style="margin-bottom:12px;"><label class="label-title">Nome Completo *</label><input type="text" id="cad-nome" class="input-field" placeholder="Ex: João Silva"></div>
+            <div style="margin-bottom:12px;"><label class="label-title">Telefone *</label><input type="tel" id="cad-tel" class="input-field" placeholder="81999999999" oninput="formatarTelefoneCadastro(this)"></div>
+            <div style="margin-bottom:12px;"><label class="label-title">Tipo de Cliente</label><select id="cad-tipo" class="select-field"><option value="CASA">CASA</option><option value="LANCHONETE">LANCHONETE</option><option value="RESTAURANTE">RESTAURANTE</option><option value="PADARIA">PADARIA</option><option value="DOCERIA">DOCERIA</option><option value="MERCADINHO">MERCADINHO</option><option value="PIZZARIA">PIZZARIA</option><option value="CASA DE BOLO">CASA DE BOLO</option><option value="GRANJA">GRANJA</option><option value="OUTROS">OUTROS</option></select></div>
+            <div style="margin-bottom:12px;"><label class="label-title">Data de Nascimento</label><input type="date" id="cad-nasc" class="input-field"></div>
+            <div style="margin-bottom:20px;"><label class="label-title">Endereço (Rua, Nº e Bairro) *</label><input type="text" id="cad-end" class="input-field" placeholder="Ex: Rua das Flores, 123, Centro"></div>
+            <div class="grid-2"><button id="btn-salvar-cliente" onclick="salvarNovoCliente()" class="btn-action"><i class="fa-solid fa-save"></i> SALVAR</button><button id="btn-excluir-cliente" onclick="excluirCadastro()" class="btn-action btn-danger" disabled><i class="fa-solid fa-trash"></i> EXCLUIR</button></div>
+         </div>
+      </div>
+    </div>
+
+    <div id="modal-pagamento" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h3 style="margin-top:0; color:var(--text-dark);">Receber Fiado</h3>
+            <p id="modal-desc-fiado" style="font-size:14px; color:var(--text-muted); margin-bottom:20px;">Selecione a forma de recebimento:</p>
+            <button onclick="confirmarBaixa('Dinheiro')" class="btn-opcao-baixa"><i class="fa-solid fa-money-bill" style="color:var(--success)"></i> Dinheiro</button>
+            <button onclick="confirmarBaixa('Pix')" class="btn-opcao-baixa"><i class="fa-brands fa-pix" style="color:teal"></i> Pix</button>
+            <button onclick="confirmarBaixa('Cartão (Crédito)')" class="btn-opcao-baixa"><i class="fa-solid fa-credit-card" style="color:var(--primary)"></i> Cartão (Crédito)</button>
+            <button onclick="confirmarBaixa('Cartão (Débito)')" class="btn-opcao-baixa"><i class="fa-solid fa-credit-card" style="color:var(--Agua)"></i> Cartão (Débito)</button>
+            <button onclick="fecharModalBaixa()" class="btn-cancelar-modal">Cancelar</button>
+        </div>
+    </div>
+    
+    <div class="nav-bottom">
+        <button onclick="mudarAba('vender')" id="nav-vender" class="nav-item active"><i class="fa-solid fa-shop"></i> Vender</button>
+        <button onclick="mudarAba('historico')" id="nav-historico" class="nav-item"><i class="fa-solid fa-clock-rotate-left"></i> Histórico</button>
+        <button onclick="mudarAba('fiados')" id="nav-fiados" class="nav-item"><i class="fa-solid fa-hand-holding-dollar"></i> Fiados</button>
+        <button onclick="mudarAba('estatisticas')" id="nav-estatisticas" class="nav-item"><i class="fa-solid fa-chart-pie"></i> Estatísticas</button>
+        <button onclick="mudarAba('cadastro')" id="nav-cadastro" class="nav-item"><i class="fa-solid fa-user-plus"></i> Cadastro</button>
+    </div>
+
+    <script>
+      const LOCAL_STORAGE_KEY = 'didiGasPendingSales';
+      const CACHE_PRODUTOS_KEY = 'didiGas_produtos';
+      const CACHE_CLIENTES_KEY = 'didiGas_clientes_lite'; 
+      const CACHE_HISTORICO_KEY = 'didiGas_historico';
+      const PENDING_CANCELS_KEY = 'didiGas_pendingCancels';
+      
+      let listaProdutos = []; 
+      let pagamentoSelecionado = 'Dinheiro'; 
+      let subPagamentoCartao = ''; 
+      let custoAtual = 0;
+      let latitudeCapturada = ''; 
+      let longitudeCapturada = ''; 
+      let dataEstatisticas = new Date(); 
+      let dataMesEstatisticas = new Date();
+      let listaClientesCompleta = []; 
+      let produtoSelecionadoNome = '';
+      const meses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+      let fiadoSelecionadoParaBaixa = null;
+
+      function aoDigitarTelefone(input) { let valor = input.value; const feedback = document.getElementById('feedback-busca'); if (!/[a-zA-Z]/.test(valor)) { let apenasNumeros = valor.replace(/\D/g, ""); if (apenasNumeros.length >= 12 && apenasNumeros.startsWith("55")) apenasNumeros = apenasNumeros.substring(2); if (input.value !== apenasNumeros && apenasNumeros.length > 0) { input.value = apenasNumeros; valor = apenasNumeros; } } let clienteEncontrado = null; if (valor.length >= 3) { const termoBusca = valor.toUpperCase().trim(); const termoNumerico = valor.replace(/\D/g, ""); clienteEncontrado = listaClientesCompleta.find(c => { if (c.nome.toUpperCase().trim() === termoBusca) return true; if (termoNumerico.length >= 8 && c.telefone) { const telBanco = c.telefone.toString().replace(/\D/g, ""); return (telBanco === termoNumerico || telBanco.endsWith(termoNumerico) || termoNumerico.endsWith(telBanco)); } return false; }); } if (clienteEncontrado) { if(feedback) { feedback.innerText = "✅ Cliente Identificado: " + clienteEncontrado.nome; feedback.classList.remove('hidden'); } if (clienteEncontrado.tipo) { const sel = document.getElementById('select-tipo-cliente'); if(sel) sel.value = clienteEncontrado.tipo.toUpperCase(); } if (!/[a-zA-Z]/.test(valor)) { input.value = clienteEncontrado.nome; } } else { if(feedback) feedback.classList.add('hidden'); } }
+      function formatarTelefoneCadastro(input) { let valor = input.value; if (!/[a-zA-Z]/.test(valor)) { let apenasNumeros = valor.replace(/\D/g, ""); if (apenasNumeros.length >= 12 && apenasNumeros.startsWith("55")) apenasNumeros = apenasNumeros.substring(2); if (input.value !== apenasNumeros && apenasNumeros.length > 0) input.value = apenasNumeros; } }
+      function aoBuscarClienteEdicao(input) { let valor = input.value; if (!/[a-zA-Z]/.test(valor)) { let apenasNumeros = valor.replace(/\D/g, ""); if (apenasNumeros.length >= 12 && apenasNumeros.startsWith("55")) apenasNumeros = apenasNumeros.substring(2); if (input.value !== apenasNumeros && apenasNumeros.length > 0) { input.value = apenasNumeros; valor = apenasNumeros; } } const listaDiv = document.getElementById('lista-duplicados'); listaDiv.innerHTML = ''; listaDiv.classList.add('hidden'); if (valor.length < 3) { document.getElementById('cad-nome-original').value = ""; document.getElementById('cad-nome').value = ""; document.getElementById('cad-tel').value = ""; document.getElementById('cad-end').value = ""; document.getElementById('cad-nasc').value = ""; document.getElementById('btn-excluir-cliente').disabled = true; return; } if (!navigator.onLine) { alert("⚠️ Para editar cadastro completo, conecte-se à internet."); return; } document.getElementById('loading-edicao').classList.remove('hidden'); google.script.run.withSuccessHandler(function(resultados) { document.getElementById('loading-edicao').classList.add('hidden'); if (resultados && resultados.length > 0) { if (resultados.length === 1) selecionarClienteEspecifico(resultados[0]); else { let html = '<div class="lista-selecao">'; resultados.forEach(c => { const cStr = JSON.stringify(c).replace(/"/g, '&quot;').replace(/'/g, "\\'"); html += `<div class="item-selecao" onclick="selecionarClienteEspecifico(JSON.parse('${cStr}'))"><strong>${c.nome}</strong><span>${c.telefone} • ${c.endereco}</span></div>`; }); html += '</div>'; listaDiv.innerHTML = html; listaDiv.classList.remove('hidden'); } } else document.getElementById('btn-excluir-cliente').disabled = true; }).buscarDadosClienteCompleto(valor); }
+      function selecionarClienteEspecifico(cliente) { document.getElementById('lista-duplicados').classList.add('hidden'); document.getElementById('cad-nome').value = cliente.nome || ""; document.getElementById('cad-nome-original').value = cliente.nome || ""; document.getElementById('cad-tel').value = cliente.telefone || ""; document.getElementById('cad-end').value = cliente.endereco || ""; document.getElementById('cad-tipo').value = (cliente.tipo || "CASA").toUpperCase(); document.getElementById('btn-excluir-cliente').disabled = false; if(cliente.nascimento) { let raw = cliente.nascimento; if (raw.indexOf('-') === 4) document.getElementById('cad-nasc').value = raw; else if (raw.indexOf('/') > -1) { const p = raw.split("/"); if(p.length === 3) document.getElementById('cad-nasc').value = `${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}`; } } else document.getElementById('cad-nasc').value = ""; }
+      function excluirCadastro() { const nomeOriginal = document.getElementById('cad-nome-original').value; if(!nomeOriginal) { alert("Selecione um cliente para excluir."); return; } if(confirm("Tem certeza que deseja EXCLUIR o cadastro de " + nomeOriginal + "?")) { const btn = document.getElementById('btn-excluir-cliente'); btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ...'; google.script.run.withSuccessHandler(msg => { alert(msg); document.getElementById('cad-nome-original').value = ""; document.getElementById('cad-nome').value = ""; document.getElementById('cad-tel').value = ""; document.getElementById('cad-end').value = ""; document.getElementById('cad-nasc').value = ""; document.querySelector('.input-wrapper input').value = ""; btn.innerHTML = '<i class="fa-solid fa-trash"></i> EXCLUIR'; atualizarTudo(); }).excluirCliente(nomeOriginal); } }
+      function salvarNovoCliente() { const nome = document.getElementById('cad-nome').value, tel = document.getElementById('cad-tel').value, end = document.getElementById('cad-end').value, tipo = document.getElementById('cad-tipo').value; const nomeOriginal = document.getElementById('cad-nome-original').value; if(!nome || !tel || !end) { alert("Campos obrigatórios!"); return; } const btn = document.getElementById('btn-salvar-cliente'); btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Gravando...'; const dados = { nome: nome, telefone: tel, nascimento: document.getElementById('cad-nasc').value, endereco: end, tipo: tipo, nomeOriginal: nomeOriginal }; const callbackSuccess = (m) => { alert(m); document.getElementById('cad-nome').value = ""; document.getElementById('cad-tel').value = ""; document.getElementById('cad-nasc').value = ""; document.getElementById('cad-end').value = ""; document.getElementById('cad-nome-original').value = ""; document.querySelector('#tela-cadastro .input-wrapper input').value = ""; btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-save"></i> SALVAR'; document.getElementById('btn-excluir-cliente').disabled = true; atualizarTudo(); mudarAba('vender'); }; const callbackError = (erro) => { alert("Erro: " + erro); btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-save"></i> SALVAR'; }; if (nomeOriginal) google.script.run.withSuccessHandler(callbackSuccess).withFailureHandler(callbackError).atualizarCliente(dados); else google.script.run.withSuccessHandler(callbackSuccess).withFailureHandler(callbackError).cadastrarNovoCliente(dados); }
+      function getVendasPendentes() { try { const data = localStorage.getItem(LOCAL_STORAGE_KEY); return data ? JSON.parse(data) : []; } catch(e) { return []; } }
+      function getExclusoesPendentes() { try { const data = localStorage.getItem(PENDING_CANCELS_KEY); return data ? JSON.parse(data) : []; } catch(e) { return []; } }
+      function salvarVendaLocal(venda) { const vs = getVendasPendentes(); vs.push(venda); try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(vs)); atualizarContadorPendentes(); alert("⚠️ Sem ligação. Venda guardada localmente."); return true; } catch(e) { return false; } }
+      function salvarExclusaoLocal(linha) { const es = getExclusoesPendentes(); es.push(linha); try { localStorage.setItem(PENDING_CANCELS_KEY, JSON.stringify(es)); atualizarContadorPendentes(); alert("⚠️ Sem ligação. Exclusão guardada localmente."); return true; } catch(e) { return false; } }
+      function atualizarContadorPendentes() { const total = getVendasPendentes().length + getExclusoesPendentes().length; const icon = document.getElementById('pending-sales-icon'); if (total > 0) { document.getElementById('pending-count').textContent = total; icon.classList.remove('hidden'); } else icon.classList.add('hidden'); }
+      function sincronizarVendasPendentes() { if (!navigator.onLine || typeof google === 'undefined' || !google.script) return; const vs = getVendasPendentes(), es = getExclusoesPendentes(); if (vs.length === 0 && es.length === 0) return; const icon = document.getElementById('pending-sales-icon'); icon.innerHTML = '<i class="fa-solid fa-arrows-rotate fa-spin"></i>'; if(vs.length > 0) { let s = 0, e = []; function procV(idx) { if (idx >= vs.length) { if (e.length > 0) localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(e)); else localStorage.removeItem(LOCAL_STORAGE_KEY); procE(0); return; } google.script.run.withSuccessHandler((r) => { if (r && r.indexOf("✅") > -1) s++; else e.push(vs[idx]); procV(idx + 1); }).withFailureHandler(() => { e.push(vs[idx]); procV(idx + 1); }).salvarVenda(vs[idx]); } procV(0); } else procE(0); function procE(idx) { if (idx >= es.length) { atualizarTudo(); icon.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> <span id="pending-count" class="pending-indicator">0</span>'; atualizarContadorPendentes(); return; } google.script.run.withSuccessHandler(() => { procE(idx + 1); }).withFailureHandler(() => { procE(idx + 1); }).cancelarVenda(es[idx]); let atuais = getExclusoesPendentes().filter(item => item !== es[idx]); localStorage.setItem(PENDING_CANCELS_KEY, JSON.stringify(atuais)); } }
+      function initApp() { const cp = localStorage.getItem(CACHE_PRODUTOS_KEY); if(cp) { try { listaProdutos = JSON.parse(cp); gerarBotoesProdutos(); } catch(e){} } const cc = localStorage.getItem(CACHE_CLIENTES_KEY); if(cc) { try { listaClientesCompleta = JSON.parse(cc); const dl = document.getElementById('lista-clientes'); dl.innerHTML = ''; listaClientesCompleta.forEach(cli => { let o = document.createElement('option'); o.value = cli.nome; dl.appendChild(o); }); } catch(e){} } if (typeof google === 'undefined' || !google.script) { setTimeout(initApp, 100); return; } atualizarTudo(); sincronizarVendasPendentes(); }
+      function mudarAba(aba) { document.querySelectorAll('#tela-vender, #tela-historico, #tela-estatisticas, #tela-cadastro, #tela-fiados').forEach(el => el.classList.add('hidden')); document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active')); document.getElementById('tela-' + aba).classList.remove('hidden'); document.getElementById('nav-' + aba).classList.add('active'); if (aba === 'historico') carregarHistorico(); if (aba === 'fiados') carregarFiados(); if (aba === 'estatisticas') { alternarVisaoEstatistica('resumo'); dataEstatisticas = new Date(); dataMesEstatisticas = new Date(); carregarResumo(dataEstatisticas); carregarResumoMes(dataMesEstatisticas); } }
+      function atualizarTudo() { if (!navigator.onLine || typeof google === 'undefined' || !google.script) return; const icon = document.getElementById('icon-refresh'); icon.classList.add('fa-spin'); carregarProdutos(); carregarResumo(new Date()); carregarResumoMes(new Date()); carregarClientes(); carregarUltimaVendaHora(); if(!document.getElementById('tela-fiados').classList.contains('hidden')) carregarFiados(); setTimeout(() => icon.classList.remove('fa-spin'), 1000); }
+      function carregarUltimaVendaHora() { google.script.run.withSuccessHandler(h => { document.getElementById('ultima-venda-hora').innerText = h; }).getUltimaVendaHora(); }
+      function carregarFiados() { if (!navigator.onLine) { document.getElementById('lista-fiados').innerHTML = '<div class="text-center" style="padding:20px;">Conecte-se para ver fiados.</div>'; return; } document.getElementById('lista-fiados').innerHTML = '<div class="text-center" style="color:var(--text-muted); padding:20px;"><i class="fa-solid fa-spinner fa-spin"></i> Carregando Fiados...</div>'; google.script.run.withSuccessHandler(renderFiados).getListaFiados(); }
+      function renderFiados(lista) { const div = document.getElementById('lista-fiados'); div.innerHTML = ''; if (lista.length === 0) { div.innerHTML = '<div class="text-center" style="padding:20px; color:var(--text-muted);">Nenhum fiado pendente. 🎉</div>'; return; } lista.forEach(item => { if (item.divisor) { div.innerHTML += `<div class="date-separator">${item.texto}</div>`; } else { div.innerHTML += `<div class="list-item"><div style="flex:1;"><div style="font-size:14px; font-weight:bold; color:var(--text-dark);">${item.cliente}</div><div style="font-size:12px; color:var(--text-muted);">${item.hora} • ${item.produto}</div><div style="font-size:14px; font-weight:900; color:var(--danger);">R$ ${item.valor.toFixed(2)}</div></div><button onclick="abrirModalBaixa(${item.linha}, ${item.valor}, '${item.cliente}')" style="background:var(--success); color:white; border:none; padding:8px 12px; border-radius:8px; font-weight:bold; cursor:pointer; font-size:12px;">DAR BAIXA</button></div>`; } }); }
+      function abrirModalBaixa(linha, valor, nome) { fiadoSelecionadoParaBaixa = { linha: linha, valor: valor }; document.getElementById('modal-desc-fiado').innerText = `Receber R$ ${valor.toFixed(2)} de ${nome}`; document.getElementById('modal-pagamento').classList.remove('hidden'); }
+      function fecharModalBaixa() { document.getElementById('modal-pagamento').classList.add('hidden'); fiadoSelecionadoParaBaixa = null; }
+      function confirmarBaixa(metodo) { if(!fiadoSelecionadoParaBaixa) return; if(!navigator.onLine) { alert("Conecte-se para dar baixa."); return; } const dados = { linha: fiadoSelecionadoParaBaixa.linha, valor: fiadoSelecionadoParaBaixa.valor, metodo: metodo }; fecharModalBaixa(); document.getElementById('lista-fiados').innerHTML = '<div class="text-center" style="padding:20px;"><i class="fa-solid fa-spinner fa-spin"></i> Processando baixa...</div>'; google.script.run.withSuccessHandler(msg => { alert(msg); carregarFiados(); carregarResumo(new Date()); }).darBaixaFiado(dados); }
+      function mudarDataEstatisticas(dias) { dataEstatisticas = new Date(dataEstatisticas); dataEstatisticas.setDate(dataEstatisticas.getDate() + dias); carregarResumo(dataEstatisticas); }
+      function formatarDataParaDisplay(data) { const hoje = new Date(); if (data.toDateString() === hoje.toDateString()) return "Hoje"; return data.toLocaleDateString('pt-BR'); }
+      function mudarMesEstatisticas(delta) { dataMesEstatisticas.setDate(1); dataMesEstatisticas.setMonth(dataMesEstatisticas.getMonth() + delta); const hoje = new Date(); const isSameMonth = (dataMesEstatisticas.getFullYear() === hoje.getFullYear() && dataMesEstatisticas.getMonth() === hoje.getMonth()); document.getElementById('btn-next-month').disabled = isSameMonth || (dataMesEstatisticas > hoje); carregarResumoMes(dataMesEstatisticas); }
+      
+      // ALTERADO: Formato de Lista Gás / Água
+      function carregarResumo(data) {
+        document.getElementById('data-estatisticas-display').innerText = formatarDataParaDisplay(data);
+        google.script.run.withSuccessHandler(resumo => {
+            // 1. ATUALIZAR TOPO (VENDAS HOJE)
+            if (data.toDateString() === new Date().toDateString()) {
+                const divResumoTopo = document.getElementById('resumo-qtd-simples');
+                
+                let totalGeral = resumo.qtd || 0;
+                let qtdAgua = 0;
+                
+                if (resumo.detalheProdutos) {
+                    for (let p in resumo.detalheProdutos) {
+                        if (p.toUpperCase().includes('AGUA') || p.toUpperCase().includes('ÁGUA')) {
+                            qtdAgua += resumo.detalheProdutos[p];
+                        }
+                    }
+                }
+                
+                let qtdGas = totalGeral - qtdAgua;
+                if (qtdGas < 0) qtdGas = 0;
+
+                // Formato LISTA conforme solicitado - MOSTRANDO ÁGUA SEMPRE
+                let html = `<div style="font-size:16px; font-weight:bold; color:var(--text-dark);">Gás: <span style="color:var(--primary); font-size:18px;">${qtdGas}</span></div>`;
+                html += `<div style="font-size:16px; font-weight:bold; color:var(--text-dark);">Água: <span style="color:var(--Azul); font-size:18px;">${qtdAgua}</span></div>`;
+                
+                divResumoTopo.innerHTML = html;
+            }
+            
+            // 2. ESTATÍSTICAS
+            document.getElementById('stats-lucro').innerText = "R$ " + resumo.lucro.toFixed(2).replace('.', ',');
+            
+            const divStatsQtd = document.getElementById('stats-qtd');
+            if (resumo.detalheProdutos && Object.keys(resumo.detalheProdutos).length > 0) {
+                let htmlLista = '';
+                for (let prod in resumo.detalheProdutos) {
+                    htmlLista += `<span style="background:#e0f2f1; color:#00695c; padding:4px 8px; border-radius:6px; font-size:12px; font-weight:bold;">${prod}: ${resumo.detalheProdutos[prod]}</span>`;
+                }
+                divStatsQtd.innerHTML = htmlLista;
+            } else {
+                divStatsQtd.innerText = resumo.qtd || 0;
+            }
+
+            document.getElementById('stats-faturamento-bruto').innerText = "R$ " + resumo.faturamento.toFixed(2).replace('.', ',');
+            var liq = resumo.faturamento - resumo.fiado;
+            document.getElementById('stats-faturamento-liquido').innerText = "R$ " + liq.toFixed(2).replace('.', ',');
+            document.getElementById('stats-recebido-fiado').innerText = "R$ " + resumo.recebidoFiado.toFixed(2).replace('.', ',');
+            document.getElementById('stats-din').innerText = "R$ " + resumo.dinheiro.toFixed(0);
+            document.getElementById('stats-pix').innerText = "R$ " + resumo.pix.toFixed(0);
+            document.getElementById('stats-cartao').innerText = "R$ " + resumo.cartao.toFixed(0);
+            document.getElementById('stats-fiado').innerText = "R$ " + resumo.fiado.toFixed(0);
+            var total = resumo.faturamento || 1; 
+            if (total === 0) total = 1; 
+            document.getElementById('bar-din').style.width = ((resumo.dinheiro / total) * 100) + "%";
+            document.getElementById('bar-pix').style.width = ((resumo.pix / total) * 100) + "%";
+            document.getElementById('bar-cartao').style.width = ((resumo.cartao / total) * 100) + "%";
+            const listaDiv = document.getElementById('lista-recebimentos-detalhe');
+            listaDiv.innerHTML = '';
+            if (resumo.listaRecebimentos && resumo.listaRecebimentos.length > 0) {
+                resumo.listaRecebimentos.forEach(item => {
+                    listaDiv.innerHTML += `
+                        <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #eee; font-size:12px;">
+                            <div style="text-align:left;">
+                                <div style="font-weight:bold; color:var(--text-dark);">${item.cliente}</div>
+                                <div style="color:var(--text-muted); font-size:10px;">${item.metodo}</div>
+                            </div>
+                            <div style="font-weight:bold; color:var(--success);">R$ ${item.valor.toFixed(2)}</div>
+                        </div>
+                    `;
+                });
+                listaDiv.classList.remove('hidden');
+            } else { listaDiv.classList.add('hidden'); }
+        }).getResumoDia(data.getTime());
+      }
+      
+      function carregarResumoMes(data) { document.getElementById('mes-display').innerText = meses[data.getMonth()] + '/' + data.getFullYear(); google.script.run.withSuccessHandler(rm => { document.getElementById('mes-qtd').innerText = rm.qtd; document.getElementById('mes-dinheiro').innerText = "R$ " + (rm.dinheiro || 0).toFixed(2).replace('.', ','); document.getElementById('mes-pix').innerText = "R$ " + (rm.pix || 0).toFixed(2).replace('.', ','); document.getElementById('mes-cartao').innerText = "R$ " + (rm.cartao || 0).toFixed(2).replace('.', ','); document.getElementById('mes-fiado').innerText = "R$ " + (rm.fiado || 0).toFixed(2).replace('.', ','); }).getResumoMes(data.getTime()); }
+      function carregarProdutos() { google.script.run.withSuccessHandler(r => { listaProdutos = r; localStorage.setItem(CACHE_PRODUTOS_KEY, JSON.stringify(r)); gerarBotoesProdutos(); }).getListaProdutos(); }
+      function gerarBotoesProdutos() { const grid = document.getElementById('grid-produtos'); grid.innerHTML = ''; listaProdutos.forEach((p, i) => { const btn = document.createElement('div'); btn.className = `produto-card bg-${p.cor ? p.cor.trim() : 'Verde'}`; btn.onclick = () => selecionarProduto(i); btn.id = `prod-${i}`; btn.innerHTML = `<span style="font-size:11px; font-weight:bold; opacity:0.9; text-transform:uppercase;">${p.nome}</span><span style="font-size:24px; font-weight:900; margin-top:4px;">R$ ${p.preco.toFixed(0)}</span>`; grid.appendChild(btn); }); if(listaProdutos.length > 0) selecionarProduto(0); }
+      function selecionarProduto(idx) { document.querySelectorAll('.produto-card').forEach(b => b.classList.remove('selected')); const b = document.getElementById(`prod-${idx}`); if(b) b.classList.add('selected'); const p = listaProdutos[idx]; if(p) { document.getElementById('input-valor').value = p.preco.toFixed(2); document.getElementById('input-custo').value = p.custo.toFixed(2); produtoSelecionadoNome = p.nome; } }
+      function carregarClientes() { google.script.run.withSuccessHandler(c => { listaClientesCompleta = c; localStorage.setItem(CACHE_CLIENTES_KEY, JSON.stringify(c)); const dl = document.getElementById('lista-clientes'); dl.innerHTML = ''; c.forEach(cli => { let o = document.createElement('option'); o.value = cli.nome; dl.appendChild(o); }); }).getListaClientes(); }
+      function obterNomeClienteFinal(v) { if(!v) return ""; const termoOriginal = v.trim().toUpperCase(), termoNumerico = v.replace(/\D/g, ""); const c = listaClientesCompleta.find(cli => { if (cli.nome.toUpperCase().trim() === termoOriginal) return true; if (termoNumerico.length >= 8 && cli.telefone) { const telBanco = cli.telefone.toString().replace(/\D/g, ""); return (telBanco === termoNumerico || telBanco.endsWith(termoNumerico) || termoNumerico.endsWith(telBanco)); } return false; }); return c ? c.nome : v.trim(); }
+      function alternarVisaoEstatistica(visao) { const btnResumo = document.getElementById('btn-tab-resumo'); const btnAnalise = document.getElementById('btn-tab-analise'); const divResumo = document.getElementById('secao-resumo-diario'); const divAnalise = document.getElementById('secao-analise-avancada'); if (visao === 'resumo') { btnResumo.classList.add('active'); btnAnalise.classList.remove('active'); divResumo.classList.remove('hidden'); divAnalise.classList.add('hidden'); } else { btnAnalise.classList.add('active'); btnResumo.classList.remove('active'); divAnalise.classList.remove('hidden'); divResumo.classList.add('hidden'); carregarAnalise(); } }
+      function verificarFiltroCustomizado() { const val = document.getElementById('filtro-analise').value; const area = document.getElementById('area-datas-custom'); if (val === 'CUSTOM') area.classList.remove('hidden'); else area.classList.add('hidden'); }
+      function carregarAnalise() { const filtro = document.getElementById('filtro-analise').value; const dtIni = document.getElementById('analise-inicio').value; const dtFim = document.getElementById('analise-fim').value; if(filtro === 'CUSTOM' && (!dtIni || !dtFim)) { alert("Selecione as datas de início e fim."); return; } document.getElementById('container-resultados-analise').classList.remove('hidden'); document.getElementById('lista-rank-clientes').innerHTML = '<div class="text-center p-4 text-gray-500">Calculando...</div>'; document.getElementById('lista-rank-tipos').innerHTML = '<div class="text-center p-4 text-gray-500">Calculando...</div>'; document.getElementById('lista-rank-precos').innerHTML = '<div class="text-center p-4 text-gray-500">Calculando...</div>'; google.script.run.withSuccessHandler(renderAnalise).getAnaliseAvancada(filtro, dtIni, dtFim); }
+      function renderAnalise(dados) { if (!dados) { alert("Erro ao carregar dados."); return; } let htmlCli = ''; dados.rankClientes.forEach((c, i) => { htmlCli += `<div class="rank-row"><div class="rank-pos">${i+1}.</div><div class="rank-info"><div class="rank-name">${c.nome}</div><div class="rank-detail">${c.qtd} compras</div></div><div class="rank-value">R$ ${c.total.toFixed(0)}</div></div>`; }); document.getElementById('lista-rank-clientes').innerHTML = htmlCli || '<div class="text-center p-4 text-gray-500">Sem dados no período.</div>'; let htmlTipos = ''; dados.rankTipos.forEach((t, i) => { htmlTipos += `<div class="rank-row"><div class="rank-pos">${i+1}.</div><div class="rank-info"><div class="rank-name">${t.tipo} <span style="font-size:10px; color:var(--text-muted);">(${t.share.toFixed(1)}%)</span></div><div class="rank-detail">Ticket Médio: R$ ${t.ticket.toFixed(2)}</div></div><div class="rank-value">${t.qtd} vendas</div></div>`; }); document.getElementById('lista-rank-tipos').innerHTML = htmlTipos || '<div class="text-center p-4 text-gray-500">Sem dados.</div>'; let htmlPrecos = ''; dados.rankPrecos.forEach(p => { htmlPrecos += `<div class="rank-row"><div class="rank-info"><div class="rank-name">R$ ${p.valor.toFixed(2)}</div><div class="rank-detail">${p.share.toFixed(1)}% das vendas</div></div><div class="rank-value">${p.count} un</div></div>`; }); document.getElementById('lista-rank-precos').innerHTML = htmlPrecos || '<div class="text-center p-4 text-gray-500">Sem dados.</div>'; document.getElementById('analise-novos').innerText = dados.clientesNovos.length; document.getElementById('analise-recorrentes').innerText = dados.clientesRecorrentes; let htmlSumidos = ''; dados.clientesSumidos.forEach(c => { htmlSumidos += `<div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #eee; font-size:12px;"><span style="font-weight:bold; color:var(--text-dark);">${c.nome}</span><span style="color:var(--danger); font-weight:bold;">${c.diasSemComprar} dias</span></div>`; }); document.getElementById('lista-sumidos').innerHTML = htmlSumidos || '<div class="text-center p-4 text-gray-500">Nenhum cliente sumido há +60 dias.</div>'; }
+      function alterarQtd(v) { let d = document.getElementById('display-qtd'); let n = parseInt(d.innerText) + v; if (n >= 1) d.innerText = n; }
+      
+      // FUNÇÃO PAGAMENTO
+      function selecionarPagto(tipo, elemento) {
+        pagamentoSelecionado = tipo;
+        document.querySelectorAll('.btn-pagto').forEach(b => b.classList.remove('selected'));
+        if (elemento) elemento.classList.add('selected');
+
+        const sub = document.getElementById('sub-pagto-cartao');
+        if (tipo === 'Cartão') {
+            sub.classList.remove('hidden');
+            subPagamentoCartao = '';
+            document.querySelectorAll('.btn-sub-pagto').forEach(b => b.classList.remove('selected'));
+        } else {
+            sub.classList.add('hidden');
+        }
+      }
+
+      function selecionarSubPagto(tipo, e) { subPagamentoCartao = tipo; document.querySelectorAll('.btn-sub-pagto').forEach(b => b.classList.remove('selected')); e.classList.add('selected'); }
+      function tentarRegistrar() { const cliInput = document.getElementById('input-cliente').value, cli = obterNomeClienteFinal(cliInput); if (!cli) { alert("Seleccione o cliente!"); return; } if (pagamentoSelecionado === 'Cartão' && !subPagamentoCartao) { alert("Escolha Crédito ou Débito!"); return; } const btn = document.getElementById('btn-registrar'); btn.disabled = true; const venda = { cliente: cli, qtd: parseInt(document.getElementById('display-qtd').innerText), valorUnit: parseFloat(document.getElementById('input-valor').value), custoUnit: parseFloat(document.getElementById('input-custo').value), pagamento: pagamentoSelecionado === 'Cartão' ? `Cartão (${subPagamentoCartao})` : pagamentoSelecionado, tipoCliente: document.getElementById('select-tipo-cliente').value, nomeProduto: produtoSelecionadoNome, latitude: "", longitude: "" }; if (!navigator.onLine) { salvarVendaLocal(venda); btn.disabled = false; document.getElementById('input-cliente').value = ""; return; } google.script.run.withSuccessHandler(m => { alert(m); document.getElementById('input-cliente').value = ""; atualizarTudo(); btn.disabled = false; }).salvarVenda(venda); }
+
+      // --- HISTORICO CORRIGIDO ---
+      function carregarHistorico() { 
+          const l = document.getElementById('lista-historico'); 
+          if(!navigator.onLine) { 
+              const cache = localStorage.getItem(CACHE_HISTORICO_KEY); 
+              if(cache) renderH(JSON.parse(cache)); 
+              return; 
+          } 
+          google.script.run
+            .withSuccessHandler(itens => { 
+                localStorage.setItem(CACHE_HISTORICO_KEY, JSON.stringify(itens)); 
+                renderH(itens); 
+            })
+            .withFailureHandler(erro => {
+                l.innerHTML = `<div class="text-center" style="padding:20px; color:var(--danger);">Erro ao carregar histórico.<br><small>${erro}</small></div>`;
+            })
+            .getHistoricoVendas(); 
+      }
+      
+      function renderH(itens) { 
+          const l = document.getElementById('lista-historico'); 
+          l.innerHTML = ''; 
+          if (!itens || itens.length === 0) {
+              l.innerHTML = '<div class="text-center" style="padding:20px; color:var(--text-muted);">Nenhuma venda no histórico.</div>';
+              return;
+          }
+          itens.forEach(it => { 
+              if(it.divisor) { 
+                  l.innerHTML += `<div class="date-separator">${it.texto}</div>`; 
+              } else { 
+                  // Proteção contra dados nulos
+                  let status = it.status || "";
+                  let pagto = it.pagto || "";
+                  let total = typeof it.total === 'number' ? it.total : 0;
+                  
+                  let can = status === "CANCELADO"; 
+                  let ico = 'fa-solid fa-money-bill', cor = 'var(--success)'; 
+                  if (pagto.includes('Pix')) { ico = 'fa-brands fa-pix'; cor = '#32bcad'; } 
+                  else if (pagto.includes('Cartão')) { ico = 'fa-solid fa-credit-card'; cor = 'var(--primary)'; } 
+                  else if (pagto.includes('Fiado')) { ico = 'fa-solid fa-calendar-days'; cor = 'var(--Fiado)'; } 
+                  
+                  let bt = can ? "" : `<button onclick="solicitarCancelamento(${it.linha})" style="background:none; border:none; color:var(--danger); padding:8px;"><i class="fa-solid fa-trash"></i></button>`; 
+                  
+                  l.innerHTML += `<div class="list-item ${can ? 'riscado' : ''}"><div class="flex items-center gap-2"><div style="width:40px; height:40px; border-radius:50%; background:var(--bg-app); display:flex; align-items:center; justify-content:center;"><i class="${ico}" style="color:${cor}"></i></div><div><div style="font-size:14px; font-weight:bold;">${it.cliente || "Cliente"}</div><div style="font-size:12px; color:var(--text-muted); line-height: 1.2;">${it.data || ""} • ${it.nomeProduto || ""} (${it.qtd || 0}x) • ${it.tipoCliente || ""} • ${pagto}</div></div></div><div class="flex items-center gap-2"><div style="font-weight:900; white-space: nowrap;">R$ ${total.toFixed(0)}</div>${bt}</div></div>`; 
+              } 
+          }); 
+      }
+
+      function solicitarCancelamento(linha) { if(confirm("Deseja CANCELAR esta venda?")) { if(!navigator.onLine) { salvarExclusaoLocal(linha); carregarHistorico(); return; } google.script.run.withSuccessHandler(m => { alert(m); carregarHistorico(); carregarResumo(new Date()); }).cancelarVenda(linha); } }
+      
+      // INICIALIZAÇÃO
+      window.onload = function() {
+        initApp();
+        const btnDinheiro = document.querySelector('.grid-4 .btn-pagto:first-child');
+        if (btnDinheiro) {
+            selecionarPagto('Dinheiro', btnDinheiro);
+        }
+        window.addEventListener('online', sincronizarVendasPendentes);
+      };
+    </script>
+  </body>
+</html>

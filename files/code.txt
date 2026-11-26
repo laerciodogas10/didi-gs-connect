@@ -1,0 +1,517 @@
+var NOME_ABA_CLIENTES = "Respostas ao formulário 1";
+var NOME_ABA_PRODUTOS = "Produtos";
+var NOME_ABA_VENDAS = "Vendas_DidiGas";
+var VENDAS_HEADERS = ["Data/Hora", "Cliente", "Telefone", "Produto", "Qtd", "Forma Pagto", "Valor Unit.", "Total Venda", "Custo Total", "Lucro", "TIPO_CLIENTE", "Status", "Latitude", "Longitude"];
+var COLUNA_NOME = 2; 
+var COLUNA_TEL = 3;  
+var COLUNA_TIPO_CADASTRO = 9; 
+
+function doGet() {
+  return HtmlService.createTemplateFromFile('Index').evaluate()
+      .setTitle('Didi Gás - Gestão')
+      .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no')
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+function limparNumeroServer(valor) {
+  if (!valor) return "";
+  var str = valor.toString().replace(/\D/g, "");
+  if (str.length > 11 && str.indexOf("55") === 0) {
+    str = str.substring(2);
+  }
+  return str;
+}
+
+function safeFloat(valor) {
+  if (typeof valor === 'number') return valor;
+  if (!valor) return 0;
+  var str = valor.toString();
+  if (str.indexOf(',') > -1) {
+    str = str.replace("R$", "").replace(/\s/g, "").replace(/\./g, "").replace(",", ".");
+  } else {
+    str = str.replace("R$", "").replace(/\s/g, "");
+  }
+  var f = parseFloat(str);
+  return isNaN(f) ? 0 : f;
+}
+
+function getListaClientes() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var aba = ss.getSheetByName(NOME_ABA_CLIENTES);
+  if (!aba || aba.getLastRow() < 2) return [];
+  var dados = aba.getRange(2, 2, aba.getLastRow() - 1, 8).getValues(); 
+  var clientes = [];
+  for (var i = 0; i < dados.length; i++) {
+    var nome = dados[i][0] ? dados[i][0].toString().trim() : "";
+    if (nome === "") continue;
+    var tel = limparNumeroServer(dados[i][1]);
+    var tipo = dados[i][7] ? dados[i][7].toString().toUpperCase().trim() : "CASA";
+    clientes.push({ nome: nome, telefone: tel, tipo: tipo });
+  }
+  return clientes;
+}
+
+function buscarDadosClienteCompleto(termoBusca) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var aba = ss.getSheetByName(NOME_ABA_CLIENTES);
+  if (!aba) return [];
+  var dados = aba.getDataRange().getValues();
+  var termo = termoBusca.toString().toUpperCase().trim();
+  var termoNum = limparNumeroServer(termoBusca);
+  var resultados = []; 
+  for (var i = 1; i < dados.length; i++) {
+    var nomePlanilha = dados[i][1] ? dados[i][1].toString().toUpperCase().trim() : "";
+    var telPlanilhaRaw = dados[i][2] ? dados[i][2].toString() : "";
+    var telPlanilhaLimpo = limparNumeroServer(telPlanilhaRaw);
+    var encontrouNome = (nomePlanilha !== "" && nomePlanilha.indexOf(termo) > -1);
+    var encontrouTel = (termoNum.length > 6 && telPlanilhaLimpo.indexOf(termoNum) > -1);
+    if (encontrouNome || encontrouTel) {
+       var rawData = dados[i][4];
+       var dataFormatada = "";
+       if (rawData instanceof Date) {
+         dataFormatada = Utilities.formatDate(rawData, ss.getSpreadsheetTimeZone(), "yyyy-MM-dd");
+       } else if (rawData) {
+         var partes = rawData.toString().split("/");
+         if (partes.length === 3) {
+            dataFormatada = partes[2] + "-" + partes[1] + "-" + partes[0];
+         }
+       }
+       resultados.push({
+         nome: dados[i][1],
+         telefone: limparNumeroServer(dados[i][2]),
+         nascimento: dataFormatada, 
+         endereco: dados[i][5],     
+         tipo: dados[i][8]          
+       });
+       if(resultados.length > 20) break;
+    }
+  }
+  return resultados;
+}
+
+function excluirCliente(nomeParaExcluir) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var aba = ss.getSheetByName(NOME_ABA_CLIENTES);
+  if (!aba) return "❌ Erro: Aba não encontrada.";
+  var dados = aba.getRange(2, COLUNA_NOME, aba.getLastRow() - 1, 1).getValues();
+  var linha = -1;
+  for(var i=0; i < dados.length; i++) {
+    if(dados[i][0].toString().trim() === nomeParaExcluir.trim()) {
+      linha = i + 2; break;
+    }
+  }
+  if(linha > 0) {
+    aba.deleteRow(linha);
+    return "🗑️ Cadastro excluído com sucesso!";
+  } else {
+    return "❌ Cliente não encontrado para exclusão.";
+  }
+}
+
+function cadastrarNovoCliente(dados) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var aba = ss.getSheetByName(NOME_ABA_CLIENTES);
+  if (!aba) return "❌ Erro: Aba de clientes não encontrada.";
+  var foneLimpo = limparNumeroServer(dados.telefone);
+  var novaLinha = [];
+  novaLinha[0] = new Date();
+  novaLinha[1] = dados.nome;
+  novaLinha[2] = foneLimpo;
+  novaLinha[3] = foneLimpo ? '=HYPERLINK("https://wa.me/55' + foneLimpo + '"; "' + dados.nome + '")' : "";
+  if (dados.nascimento) {
+    var p = dados.nascimento.split("-");
+    novaLinha[4] = p[2] + "/" + p[1] + "/" + p[0]; 
+  } else { novaLinha[4] = ""; }
+  novaLinha[5] = dados.endereco || ""; 
+  novaLinha[6] = ""; 
+  novaLinha[7] = ""; 
+  novaLinha[8] = dados.tipo || "CASA"; 
+  aba.appendRow(novaLinha);
+  aba.getRange(aba.getLastRow(), 3).setNumberFormat("@").setValue(foneLimpo);
+  return "✅ Cliente " + dados.nome + " cadastrado com sucesso!";
+}
+
+function atualizarCliente(dados) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var aba = ss.getSheetByName(NOME_ABA_CLIENTES);
+  if (!aba) return "❌ Erro: Aba não encontrada.";
+  var dadosPlanilha = aba.getRange(2, COLUNA_NOME, aba.getLastRow() - 1, 1).getValues();
+  var linhaEncontrada = -1;
+  for (var i = 0; i < dadosPlanilha.length; i++) {
+    if (dadosPlanilha[i][0].toString().trim() === dados.nomeOriginal.trim()) {
+      linhaEncontrada = i + 2; break;
+    }
+  }
+  if (linhaEncontrada === -1) return "❌ Erro: Cliente original não encontrado para edição.";
+  var foneLimpo = limparNumeroServer(dados.telefone);
+  aba.getRange(linhaEncontrada, 2).setValue(dados.nome);
+  aba.getRange(linhaEncontrada, 3).setNumberFormat("@").setValue(foneLimpo);
+  var linkZap = foneLimpo ? '=HYPERLINK("https://wa.me/55' + foneLimpo + '"; "' + dados.nome + '")' : "";
+  aba.getRange(linhaEncontrada, 4).setValue(linkZap);
+  var dataFmt = "";
+  if (dados.nascimento) {
+     var p = dados.nascimento.split("-");
+     dataFmt = p[2] + "/" + p[1] + "/" + p[0];
+  }
+  aba.getRange(linhaEncontrada, 5).setValue(dataFmt); 
+  aba.getRange(linhaEncontrada, 6).setValue(dados.endereco); 
+  aba.getRange(linhaEncontrada, 9).setValue(dados.tipo); 
+  return "✅ Cadastro de " + dados.nome + " atualizado!";
+}
+
+function getTelefoneCliente(clienteNome) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var aba = ss.getSheetByName(NOME_ABA_CLIENTES);
+  if (!aba || !clienteNome) return "";
+  var dados = aba.getRange(2, COLUNA_NOME, aba.getLastRow() - 1, 2).getValues();
+  for (var i = 0; i < dados.length; i++) {
+    if (dados[i][0].toString().trim() === clienteNome.trim()) return limparNumeroServer(dados[i][1]);
+  }
+  return "";
+}
+
+function getListaProdutos() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var aba = ss.getSheetByName(NOME_ABA_PRODUTOS);
+  if (!aba || aba.getLastRow() < 2) return [];
+  var dados = aba.getRange(2, 1, aba.getLastRow() - 1, 5).getValues();
+  var produtos = [];
+  for (var i = 0; i < dados.length; i++) {
+    if (dados[i][1] !== "") {
+      produtos.push({ nome: dados[i][1], preco: safeFloat(dados[i][2]), custo: safeFloat(dados[i][3]), cor: dados[i][4] });
+    }
+  }
+  return produtos;
+}
+
+function salvarVenda(venda) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var abaVendas = ss.getSheetByName(NOME_ABA_VENDAS);
+  if (!abaVendas) {
+    abaVendas = ss.insertSheet(NOME_ABA_VENDAS);
+    abaVendas.appendRow(VENDAS_HEADERS);
+  }
+  var abaClientes = ss.getSheetByName(NOME_ABA_CLIENTES);
+  if (abaClientes) {
+    var nomesCli = abaClientes.getRange(2, COLUNA_NOME, abaClientes.getLastRow() - 1, 1).getValues();
+    for (var i = 0; i < nomesCli.length; i++) {
+      if (nomesCli[i][0].toString().trim() === venda.cliente.trim()) {
+        abaClientes.getRange(i + 2, COLUNA_TIPO_CADASTRO).setValue(venda.tipoCliente);
+        break;
+      }
+    }
+  }
+  var telVenda = getTelefoneCliente(venda.cliente);
+  var total = venda.qtd * venda.valorUnit;
+  var custo = venda.qtd * venda.custoUnit;
+  abaVendas.appendRow([
+    new Date(), venda.cliente, telVenda, venda.nomeProduto, venda.qtd, 
+    venda.pagamento, venda.valorUnit, total, custo, (total - custo), 
+    venda.tipoCliente, "ATIVO", venda.latitude, venda.longitude
+  ]);
+  abaVendas.getRange(abaVendas.getLastRow(), 3).setNumberFormat("@").setValue(telVenda);
+  return "✅ Venda registrada!";
+}
+
+function cancelarVenda(linha) {
+  var aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(NOME_ABA_VENDAS);
+  aba.getRange(linha, 12).setValue("CANCELADO"); 
+  aba.getRange(linha, 8, 1, 3).setValues([[0, 0, 0]]);
+  aba.getRange(linha, 1, 1, aba.getLastColumn()).setFontColor("red").setFontLine("line-through"); 
+  return "🗑️ Venda cancelada!";
+}
+
+function getResumoDia(timestamp) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var aba = ss.getSheetByName(NOME_ABA_VENDAS);
+  var r = { qtd: 0, faturamento: 0, lucro: 0, pix: 0, dinheiro: 0, cartao: 0, fiado: 0, recebidoFiado: 0, listaRecebimentos: [], detalheProdutos: {} };
+  
+  if (!aba) return r;
+  
+  var dados = aba.getDataRange().getValues();
+  var dateToCheck = new Date(timestamp);
+  var todayStr = Utilities.formatDate(dateToCheck, ss.getSpreadsheetTimeZone(), "yyyy-MM-dd");
+  
+  for (var i = 1; i < dados.length; i++) {
+    if (dados[i][11] === "CANCELADO") continue;
+    
+    var dStr = Utilities.formatDate(new Date(dados[i][0]), ss.getSpreadsheetTimeZone(), "yyyy-MM-dd");
+    
+    if (dStr === todayStr) { 
+      var nomeProduto = dados[i][3] ? dados[i][3].toString().toUpperCase() : "";
+      var formaPagto = dados[i][5] ? dados[i][5].toString().toUpperCase() : "";
+      var valor = safeFloat(dados[i][7]); 
+      var qtd = safeFloat(dados[i][4]);
+
+      r.qtd += qtd;
+      r.faturamento += valor; 
+      
+      // Se for Recebimento de Fiado
+      if (nomeProduto.indexOf("PAGAMENTO FIADO") > -1) {
+         r.recebidoFiado += valor;
+         r.listaRecebimentos.push({
+             cliente: dados[i][1],
+             valor: valor,
+             metodo: dados[i][5]
+         });
+      } else {
+         r.lucro += safeFloat(dados[i][9]); 
+         
+         // CONTAGEM DETALHADA DOS PRODUTOS
+         if (!r.detalheProdutos[nomeProduto]) {
+           r.detalheProdutos[nomeProduto] = 0;
+         }
+         r.detalheProdutos[nomeProduto] += qtd;
+      }
+      
+      if (formaPagto.indexOf("PIX") > -1) {
+          r.pix += valor;
+      } else if (formaPagto.indexOf("DINHEIRO") > -1) {
+          r.dinheiro += valor;
+      } else if (formaPagto.indexOf("CART") > -1 || formaPagto.indexOf("CRÉDITO") > -1 || formaPagto.indexOf("DÉBITO") > -1) {
+          r.cartao += valor;
+      } else if (formaPagto.indexOf("FIADO") > -1) {
+          r.fiado += valor;
+      }
+    }
+  }
+  return r;
+}
+
+function getResumoMes(timestamp) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var aba = ss.getSheetByName(NOME_ABA_VENDAS);
+  if (!aba) return { qtd: 0, dinheiro: 0, pix: 0, cartao: 0, fiado: 0 };
+  var dados = aba.getDataRange().getValues();
+  var dt = new Date(timestamp);
+  var m = dt.getMonth(), a = dt.getFullYear();
+  var r = { qtd: 0, dinheiro: 0, pix: 0, cartao: 0, fiado: 0 };
+  
+  for (var i = 1; i < dados.length; i++) {
+    if (dados[i][11] === "CANCELADO") continue;
+    var d = new Date(dados[i][0]);
+    if (d.getMonth() === m && d.getFullYear() === a) {
+      var t = safeFloat(dados[i][7]);
+      var f = dados[i][5] ? dados[i][5].toString().toUpperCase() : "";
+      
+      r.qtd += safeFloat(dados[i][4]);
+
+      if (f.indexOf("PIX") > -1) r.pix += t;
+      else if (f.indexOf("DINHEIRO") > -1) r.dinheiro += t;
+      else if (f.indexOf("CART") > -1) r.cartao += t;
+      else if (f.indexOf("FIADO") > -1) r.fiado += t; 
+    }
+  }
+  return r;
+}
+
+function getHistoricoVendas() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var aba = ss.getSheetByName(NOME_ABA_VENDAS);
+  if (!aba || aba.getLastRow() < 2) return [];
+  var dados = aba.getDataRange().getValues();
+  var hist = [];
+  var lastDate = null;
+  var tz = ss.getSpreadsheetTimeZone();
+  var today = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
+  var yest = new Date(); yest.setDate(yest.getDate() - 1);
+  var yestStr = Utilities.formatDate(yest, tz, "yyyy-MM-dd");
+  
+  for (var i = dados.length - 1; i >= 1; i--) {
+    var nomeProd = dados[i][3] ? dados[i][3].toString().toUpperCase().trim() : "";
+    if (nomeProd.indexOf("PAGAMENTO FIADO") > -1) continue;
+
+    var d = new Date(dados[i][0]);
+    var dStr = Utilities.formatDate(d, tz, "yyyy-MM-dd");
+    var dFmt = Utilities.formatDate(d, tz, "dd/MM/yyyy");
+    
+    if (dStr !== lastDate) {
+      hist.push({ divisor: true, texto: (dStr === today ? "Hoje" : (dStr === yestStr ? "Ontem" : dFmt)) });
+      lastDate = dStr;
+    }
+    hist.push({ divisor: false, linha: i + 1, data: "às " + Utilities.formatDate(d, tz, "HH:mm"), cliente: dados[i][1], nomeProduto: dados[i][3], qtd: dados[i][4], pagto: dados[i][5], total: safeFloat(dados[i][7]), tipoCliente: dados[i][10], status: dados[i][11] });
+  }
+  return hist;
+}
+
+function getUltimaVendaHora() {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var aba = ss.getSheetByName(NOME_ABA_VENDAS);
+    if (!aba || aba.getLastRow() < 2) return "--:--";
+    var dados = aba.getRange(aba.getLastRow(), 1).getValue();
+    return dados instanceof Date ? Utilities.formatDate(dados, ss.getSpreadsheetTimeZone(), "HH:mm") : "--:--";
+}
+
+function getListaFiados() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var aba = ss.getSheetByName(NOME_ABA_VENDAS);
+  if (!aba || aba.getLastRow() < 2) return [];
+  var dados = aba.getDataRange().getValues();
+  var pendentes = [];
+  var lastDate = null;
+  var tz = ss.getSpreadsheetTimeZone();
+  var today = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
+  var yest = new Date(); yest.setDate(yest.getDate() - 1);
+  var yestStr = Utilities.formatDate(yest, tz, "yyyy-MM-dd");
+  
+  for (var i = dados.length - 1; i >= 1; i--) {
+    var status = dados[i][11] ? dados[i][11].toString().toUpperCase().trim() : ""; 
+    var pagto = dados[i][5] ? dados[i][5].toString().toUpperCase().trim() : ""; 
+    
+    if (status === "ATIVO" && pagto.indexOf("FIADO") > -1) {
+       var d = new Date(dados[i][0]);
+       var dStr = Utilities.formatDate(d, tz, "yyyy-MM-dd");
+       var dFmt = Utilities.formatDate(d, tz, "dd/MM/yyyy");
+       var hora = Utilities.formatDate(d, tz, "HH:mm");
+
+       if (dStr !== lastDate) {
+         pendentes.push({ divisor: true, texto: (dStr === today ? "Hoje" : (dStr === yestStr ? "Ontem" : dFmt)) });
+         lastDate = dStr;
+       }
+
+       pendentes.push({
+         divisor: false,
+         linha: i + 1,
+         hora: hora,
+         cliente: dados[i][1],
+         produto: dados[i][3],
+         valor: safeFloat(dados[i][7])
+       });
+    }
+  }
+  return pendentes;
+}
+
+function darBaixaFiado(dadosBaixa) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var aba = ss.getSheetByName(NOME_ABA_VENDAS);
+  aba.getRange(dadosBaixa.linha, 12).setValue("LIQUIDADO");
+  
+  var cliente = aba.getRange(dadosBaixa.linha, 2).getValue();
+  var tel = aba.getRange(dadosBaixa.linha, 3).getValue();
+  var tipoCli = aba.getRange(dadosBaixa.linha, 11).getValue();
+  
+  var novaLinha = [
+    new Date(), cliente, tel, "PAGAMENTO FIADO", 0, 
+    dadosBaixa.metodo, dadosBaixa.valor, dadosBaixa.valor, 
+    0, dadosBaixa.valor, tipoCli, "ATIVO", "", ""
+  ];
+  aba.appendRow(novaLinha);
+  return "✅ Recebimento registrado e Fiado baixado!";
+}
+
+function getAnaliseAvancada(tipoFiltro, dataInicio, dataFim) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var aba = ss.getSheetByName(NOME_ABA_VENDAS);
+  if (!aba) return null;
+  
+  var dados = aba.getDataRange().getValues();
+  var clientesMap = {};
+  var tiposMap = {};
+  var precosMap = {};
+  var historicoClientes = {}; 
+  var totalVendasGeral = 0;
+  var clientesNovosNoPeriodo = 0;
+  
+  var now = new Date();
+  var dtInicio = new Date();
+  var dtFim = new Date();
+  
+  if (tipoFiltro === "MES_ATUAL") {
+    dtInicio = new Date(now.getFullYear(), now.getMonth(), 1);
+    dtFim = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  } else if (tipoFiltro === "3_MESES") {
+    dtInicio = new Date(now.getFullYear(), now.getMonth() - 2, 1);
+    dtFim = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  } else {
+    dtInicio = new Date(dataInicio + "T00:00:00");
+    dtFim = new Date(dataFim + "T23:59:59");
+  }
+  
+  for (var i = 1; i < dados.length; i++) {
+     if (dados[i][11] === "CANCELADO") continue;
+     var cli = dados[i][1].toString().trim();
+     var dataVenda = new Date(dados[i][0]);
+     
+     if (!historicoClientes[cli]) {
+       historicoClientes[cli] = { primeiraCompra: dataVenda, ultimaCompra: dataVenda };
+     } else {
+       if (dataVenda < historicoClientes[cli].primeiraCompra) historicoClientes[cli].primeiraCompra = dataVenda;
+       if (dataVenda > historicoClientes[cli].ultimaCompra) historicoClientes[cli].ultimaCompra = dataVenda;
+     }
+  }
+
+  for (var i = 1; i < dados.length; i++) {
+    if (dados[i][11] === "CANCELADO") continue;
+    var dataVenda = new Date(dados[i][0]);
+    
+    if (dataVenda >= dtInicio && dataVenda <= dtFim) {
+      var cliente = dados[i][1].toString().trim();
+      var nomeProd = dados[i][3] ? dados[i][3].toString().toUpperCase() : "";
+      
+      if (nomeProd.indexOf("PAGAMENTO FIADO") > -1) continue;
+
+      var qtd = safeFloat(dados[i][4]);
+      var valorTotal = safeFloat(dados[i][7]);
+      var tipoCli = dados[i][10] || "OUTROS";
+      var valorUnit = safeFloat(dados[i][6]);
+      
+      totalVendasGeral += valorTotal;
+
+      if (!clientesMap[cliente]) clientesMap[cliente] = { nome: cliente, qtd: 0, total: 0 };
+      clientesMap[cliente].qtd += qtd;
+      clientesMap[cliente].total += valorTotal;
+      
+      if (!tiposMap[tipoCli]) tiposMap[tipoCli] = { tipo: tipoCli, qtd: 0, total: 0, countVendas: 0 };
+      tiposMap[tipoCli].qtd += qtd;
+      tiposMap[tipoCli].total += valorTotal;
+      tiposMap[tipoCli].countVendas++;
+      
+      var precoKey = valorUnit.toFixed(2);
+      if (!precosMap[precoKey]) precosMap[precoKey] = { valor: valorUnit, count: 0, total: 0 };
+      precosMap[precoKey].count += qtd;
+      precosMap[precoKey].total += valorTotal;
+    }
+  }
+  
+  var rankClientes = Object.values(clientesMap).sort(function(a,b){ return b.total - a.total; }).slice(0, 10);
+  
+  var rankTipos = Object.values(tiposMap).map(function(t) {
+     t.ticket = t.countVendas > 0 ? (t.total / t.countVendas) : 0;
+     t.share = totalVendasGeral > 0 ? (t.total / totalVendasGeral * 100) : 0;
+     return t;
+  }).sort(function(a,b){ return b.total - a.total; });
+  
+  var rankPrecos = Object.values(precosMap).map(function(p) {
+    p.share = totalVendasGeral > 0 ? (p.total / totalVendasGeral * 100) : 0;
+    return p;
+  }).sort(function(a,b){ return b.count - a.count; }); 
+  
+  var clientesSumidos = [];
+  var clientesNovosLista = [];
+  var clientesRecorrentes = 0;
+  var sessentaDiasAtras = new Date(now.getTime() - (60 * 24 * 60 * 60 * 1000));
+  
+  for (var cli in historicoClientes) {
+      var h = historicoClientes[cli];
+      if (h.ultimaCompra < sessentaDiasAtras) {
+          clientesSumidos.push({ nome: cli, diasSemComprar: Math.floor((now - h.ultimaCompra) / (1000 * 60 * 60 * 24)) });
+      }
+      if (h.primeiraCompra >= dtInicio && h.primeiraCompra <= dtFim) {
+          clientesNovosLista.push(cli);
+      }
+      if (clientesMap[cli] && h.primeiraCompra < dtInicio) {
+          clientesRecorrentes++;
+      }
+  }
+  clientesSumidos.sort(function(a,b) { return b.diasSemComprar - a.diasSemComprar; });
+
+  return {
+    rankClientes: rankClientes,
+    rankTipos: rankTipos,
+    rankPrecos: rankPrecos,
+    clientesNovos: clientesNovosLista,
+    clientesRecorrentes: clientesRecorrentes,
+    clientesSumidos: clientesSumidos.slice(0, 20) 
+  };
+}

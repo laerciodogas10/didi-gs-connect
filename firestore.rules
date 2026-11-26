@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ============================================
+    // REGRAS TEMPORÁRIAS - PERMITEM MIGRAÇÃO
+    // ============================================
+    // ATENÇÃO: Estas regras estão abertas para permitir a migração de dados
+    // e o funcionamento inicial da aplicação. Quando autenticação for implementada,
+    // estas regras devem ser restritas para usuários autenticados.
+    // ============================================
+    
+    // Collection: clients
+    // Armazena dados dos clientes (nome, telefone, endereço, tipo)
+    match /clients/{clientId} {
+      // Permite leitura e escrita para todos (temporário)
+      // Futuro: restringir para usuários autenticados
+      allow read, write: if true;
+    }
+    
+    // Collection: products
+    // Armazena produtos disponíveis (nome, preço, custo, cor)
+    match /products/{productId} {
+      // Permite leitura e escrita para todos (temporário)
+      // Futuro: leitura pública, escrita apenas para admins
+      allow read, write: if true;
+    }
+    
+    // Collection: sales
+    // Armazena histórico de vendas
+    match /sales/{saleId} {
+      // Permite leitura e escrita para todos (temporário)
+      // Futuro: leitura para usuários autenticados, escrita apenas para admins
+      allow read, write: if true;
+    }
+    
+    // Collection: settings
+    // Armazena configurações da aplicação
+    match /settings/{settingId} {
+      // Permite leitura para todos, escrita para todos (temporário)
+      // Futuro: leitura pública, escrita apenas para admins
+      allow read, write: if true;
+    }
+    
+    // Collection: pedidos
+    // Pedidos do link público. Quem cria é a função api/pedido.js (Admin SDK);
+    // o app, com login, lê, muda o status e finaliza. Tem CPF: nada público.
+    match /pedidos/{pedidoId} {
+      allow read, update: if request.auth != null;
+      allow create, delete: if false;
+    }
+
+    // phoneIndex e rateLimits: só a função api/pedido.js (Admin SDK) usa.
+    // Sem regra aqui, ficam fechados para o navegador.
+
+    // ============================================
+    // EXEMPLO DE REGRAS COM AUTENTICAÇÃO (FUTURO)
+    // ============================================
+    // Descomente e adapte quando implementar autenticação:
+    //
+    // match /clients/{clientId} {
+    //   allow read: if request.auth != null;
+    //   allow write: if request.auth != null && request.auth.token.admin == true;
+    // }
+    //
+    // match /products/{productId} {
+    //   allow read: if true; // Produtos são públicos
+    //   allow write: if request.auth != null && request.auth.token.admin == true;
+    // }
+    //
+    // match /sales/{saleId} {
+    //   allow read, write: if request.auth != null;
+    // }
+    // ============================================
+  }
+}

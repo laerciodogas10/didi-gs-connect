@@ -1,0 +1,94 @@
+.historico-page {
+  padding: var(--spacing-md);
+}
+
+.date-separator {
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--text-dark);
+  text-align: left;
+  padding: var(--spacing-md) 0 var(--spacing-xs) 0;
+  margin-top: var(--spacing-sm);
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--gray-border);
+}
+
+.list-item {
+  background: var(--white);
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-sm);
+  border: 1px solid var(--gray-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s;
+}
+
+.list-item.riscado {
+  background-color: #f8fafc;
+  opacity: 0.55;
+  border-color: #e2e8f0;
+}
+
+.list-item.riscado .sale-client,
+.list-item.riscado .sale-details,
+.list-item.riscado .sale-total {
+  text-decoration: line-through;
+  color: #94a3b8;
+}
+
+.badge-cancelado {
+  font-size: 11px;
+  color: #ef4444;
+  font-weight: 700;
+  text-decoration: none !important;
+  display: inline-block;
+  margin-left: 4px;
+}
+
+.payment-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sale-client {
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--text-dark);
+}
+
+.sale-details {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.2;
+  margin-top: 2px;
+}
+
+.sale-total {
+  font-weight: 900;
+  white-space: nowrap;
+  color: var(--text-dark);
+}
+
+.btn-cancel {
+  background: none;
+  border: none;
+  color: var(--danger);
+  padding: 8px;
+  cursor: pointer;
+  transition: opacity var(--transition-base);
+}
+
+.btn-cancel:hover {
+  opacity: 0.7;
+}
+
+.btn-cancel:active {
+  opacity: 0.5;
+}

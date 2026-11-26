@@ -1,0 +1,28 @@
+.container {
+  max-width: 500px;
+  margin: 0 auto;
+  padding: var(--spacing-md);
+  padding-left: max(var(--spacing-md), env(safe-area-inset-left, 0));
+  padding-right: max(var(--spacing-md), env(safe-area-inset-right, 0));
+}
+
+@media (min-width: 768px) {
+  .container {
+    max-width: 600px;
+    padding: var(--spacing-lg);
+  }
+}
+
+@media (min-width: 1024px) {
+  .container {
+    max-width: 800px;
+    padding: var(--spacing-xl);
+  }
+}
+
+/* Tablet optimization */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .container {
+    max-width: 700px;
+  }
+}

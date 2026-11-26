@@ -1,0 +1,242 @@
+.pp-page {
+  min-height: 100vh;
+  background: var(--bg-app);
+  color: var(--text-dark);
+}
+
+.pp-header {
+  background: var(--gradient-hero);
+  padding: 14px 16px 44px;
+  display: flex;
+  justify-content: center;
+}
+
+.pp-header img {
+  height: 54px;
+}
+
+.pp-main {
+  max-width: 480px;
+  margin: -32px auto 0;
+  padding: 0 16px 40px;
+}
+
+.pp-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.12);
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pp-card h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--primary-dark);
+}
+
+.pp-card h2 {
+  margin: 10px 0 0;
+  font-size: 15px;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: var(--text-dark);
+}
+
+.pp-card p {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.pp-muted {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.pp-center {
+  text-align: center;
+  align-items: center;
+}
+
+.pp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.pp-field > span {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.pp-field input,
+.pp-field textarea,
+.pp-row select {
+  width: 100%;
+  min-height: 48px;
+  border: 1.5px solid var(--gray-border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  font-size: 16px; /* 16px evita o zoom automático do iPhone */
+  font-family: inherit;
+  background: var(--white);
+  color: var(--text-dark);
+}
+
+.pp-field input:focus,
+.pp-field textarea:focus,
+.pp-row select:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.pp-row {
+  display: flex;
+  gap: 10px;
+}
+
+.pp-narrow {
+  flex: 0 0 34%;
+}
+
+.pp-qty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.pp-qty button {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-full);
+  border: none;
+  background: var(--primary);
+  color: var(--white);
+  font-size: 28px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pp-qty span {
+  font-size: 32px;
+  font-weight: 900;
+  min-width: 40px;
+  text-align: center;
+}
+
+.pp-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.pp-option {
+  min-height: 52px;
+  border: 2px solid var(--gray-border);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-dark);
+  cursor: pointer;
+}
+
+.pp-option.selected {
+  border-color: var(--primary);
+  background: #e8f1fd;
+  color: var(--primary-dark);
+}
+
+.pp-subbox {
+  background: var(--gray-light);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pp-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  border-radius: var(--radius-md);
+  border: none;
+  font-size: 16px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  width: 100%;
+}
+
+.pp-btn:disabled {
+  opacity: 0.6;
+}
+
+.pp-btn-primary {
+  background: var(--laranja);
+  color: var(--white);
+  min-height: 58px;
+  font-size: 18px;
+  margin-top: 6px;
+}
+
+.pp-btn-light {
+  background: var(--white);
+  border: 2px dashed var(--primary);
+  color: var(--primary);
+}
+
+.pp-btn-whatsapp {
+  background: #25d366;
+  color: var(--white);
+}
+
+.pp-error {
+  background: var(--danger-light);
+  color: var(--danger);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.pp-hidden {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.pp-success {
+  text-align: center;
+  align-items: stretch;
+}
+
+.pp-success-icon {
+  font-size: 48px;
+  line-height: 1;
+}
+
+.pp-summary {
+  text-align: left;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  background: var(--success-light);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin: 0;
+}

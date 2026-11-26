@@ -1,0 +1,58 @@
+.hero-section {
+  background: var(--gradient-hero);
+  color: var(--white);
+  padding: 8px var(--spacing-md);
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  animation: slideDown var(--transition-slow) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hero-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.hero-section::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.3) 50%, transparent 100%);
+}
+
+.hero-datetime {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0;
+  font-size: var(--font-size-sm);
+  opacity: 0.95;
+  position: relative;
+  z-index: 1;
+  animation: fadeIn 0.6s ease-out 0.2s both;
+}
+
+.hero-date {
+  font-weight: 500;
+  letter-spacing: var(--letter-spacing-wide);
+}
+
+.hero-time {
+  font-weight: 700;
+  letter-spacing: var(--letter-spacing-wide);
+}
+
+@media (min-width: 768px) {
+  .hero-section {
+    padding: 8px var(--spacing-lg);
+  }
+}

@@ -1,0 +1,130 @@
+.client-map-container {
+  width: 100%;
+  border: 1px solid var(--gray-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--white);
+  margin-top: var(--spacing-md);
+}
+
+.client-map-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-md);
+  background: var(--gray-light);
+  cursor: pointer;
+  transition: background var(--transition-base);
+}
+
+.client-map-header:hover {
+  background: var(--surface-2);
+}
+
+.client-map-header-info {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.client-map-header-info i {
+  color: var(--laranja);
+  font-size: 18px;
+}
+
+.client-map-toggle {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color var(--transition-base);
+}
+
+.client-map-toggle:hover {
+  color: var(--text-dark);
+}
+
+.client-map-content {
+  padding: var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.client-map-address {
+  padding: var(--spacing-sm);
+  background: var(--gray-light);
+  border-radius: var(--radius-sm);
+}
+
+.client-map-address strong {
+  display: block;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+  font-size: var(--font-size-md);
+}
+
+.client-map-address p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.client-map-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.client-map-action-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-sm);
+  background: var(--primary);
+  color: var(--white);
+  text-decoration: none;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  transition: all var(--transition-base);
+}
+
+.client-map-action-btn:hover {
+  background: var(--laranja);
+  transform: translateY(-1px);
+  box-shadow: var(--elevation-2);
+}
+
+.client-map-no-location {
+  padding: var(--spacing-lg);
+  text-align: center;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.client-map-no-location i {
+  font-size: 32px;
+  color: var(--text-muted);
+}
+
+.client-map-no-location p {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+@media (max-width: 768px) {
+  .client-map-actions {
+    flex-direction: column;
+  }
+}

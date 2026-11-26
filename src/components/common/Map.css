@@ -1,0 +1,40 @@
+.map-container {
+  width: 100%;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--elevation-2);
+  border: 1px solid var(--gray-border);
+}
+
+.map-loading,
+.map-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--gray-light);
+  border: 1px solid var(--gray-border);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  gap: var(--spacing-md);
+}
+
+.map-loading i,
+.map-error i {
+  font-size: 32px;
+  color: var(--laranja);
+}
+
+.map-error {
+  color: var(--danger);
+}
+
+.map-error i {
+  color: var(--danger);
+}
+
+.map-error p {
+  text-align: center;
+  padding: 0 var(--spacing-md);
+  font-size: var(--font-size-sm);
+}

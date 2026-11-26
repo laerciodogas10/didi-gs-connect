@@ -1,0 +1,256 @@
+.pedidos-page {
+  padding: var(--spacing-md) 0 var(--spacing-xl);
+}
+
+.pedidos-title {
+  font-size: 15px;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: var(--text-dark);
+  margin: var(--spacing-lg) 0 var(--spacing-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.pedidos-count {
+  background: var(--laranja);
+  color: var(--white);
+  border-radius: var(--radius-full);
+  padding: 1px 9px;
+  font-size: 13px;
+}
+
+.pedidos-count-done {
+  background: var(--success);
+}
+
+.pedidos-empty {
+  background: var(--white);
+  border: 1px dashed var(--gray-border);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.order-card {
+  background: var(--white);
+  border: 1px solid var(--gray-border);
+  border-left: 5px solid var(--laranja);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  margin-bottom: var(--spacing-sm);
+  box-shadow: var(--shadow-sm);
+}
+
+.order-card-done {
+  border-left-color: var(--success);
+  background: var(--success-light);
+}
+
+.order-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: 6px;
+}
+
+.order-name {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.order-timer {
+  font-size: 13px;
+  font-weight: 800;
+  border-radius: var(--radius-full);
+  padding: 3px 10px;
+  white-space: nowrap;
+  color: var(--white);
+}
+
+.order-timer-ok { background: var(--success); }
+.order-timer-warn { background: var(--warning); }
+.order-timer-late { background: var(--danger); }
+
+.order-done-badge {
+  font-size: 12px;
+  font-weight: 800;
+  color: #047857;
+  white-space: nowrap;
+}
+
+.order-line {
+  display: block;
+  font-size: 14px;
+  color: var(--text-dark);
+  margin-top: 4px;
+  line-height: 1.35;
+}
+
+.order-qty {
+  font-weight: 800;
+}
+
+.order-link {
+  text-decoration: none;
+  color: var(--primary);
+}
+
+.order-obs {
+  background: var(--warning-light);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+}
+
+.order-muted {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.order-link-btn {
+  background: none;
+  border: none;
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0 0 0 6px;
+  text-decoration: underline;
+}
+
+.order-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: var(--spacing-md);
+}
+
+.order-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--gray-border);
+  background: var(--white);
+  color: var(--text-dark);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  padding: 6px 8px;
+  text-align: center;
+}
+
+.order-btn:disabled {
+  opacity: 0.5;
+}
+
+.order-btn-whatsapp {
+  background: #25d366;
+  border-color: #25d366;
+  color: var(--white);
+}
+
+.order-actions .order-btn-whatsapp {
+  grid-column: 1 / -1;
+}
+
+.order-btn-finish {
+  background: var(--success);
+  border-color: var(--success);
+  color: var(--white);
+}
+
+.order-btn-cancel {
+  color: var(--danger);
+  border-color: var(--danger-light);
+}
+
+.birthdays-card {
+  background: var(--white);
+  border: 1px solid var(--gray-border);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+}
+
+.birthdays-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-sm);
+}
+
+.birthdays-header h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.birthday-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: 8px 0;
+  border-top: 1px solid var(--gray-light);
+}
+
+.birthday-name {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.birthday-row .order-btn {
+  min-height: 36px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.finalize-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.finalize-client {
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.finalize-label {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+.finalize-input {
+  height: 48px;
+  border: 1.5px solid var(--gray-border);
+  border-radius: var(--radius-md);
+  padding: 0 12px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.finalize-total {
+  font-size: 16px;
+  margin-top: 4px;
+}
+
+.finalize-error {
+  background: var(--danger-light);
+  color: var(--danger);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
