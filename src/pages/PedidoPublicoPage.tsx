@@ -94,7 +94,10 @@ export default function PedidoPublicoPage() {
   useEffect(() => {
     document.title = 'Peça seu gás · Didi Gás'
     fetch(API)
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`)
+        return r.json()
+      })
       .then((data) => setStatus(data.open ? { kind: 'open' } : { kind: 'closed', message: data.message }))
       .catch(() => setStatus({ kind: 'error' }))
   }, [])
