@@ -1,5 +1,6 @@
 import { where, orderBy, Timestamp } from 'firebase/firestore'
 import { getDocuments } from './firestore'
+import { getCache, setCache } from '../offline/storage'
 import { toDate } from '../../utils/formatters'
 import {
   Sale,
@@ -15,6 +16,16 @@ import {
 } from '../../domain/sale'
 
 const COLLECTION = 'sales'
+
+// O plano gratuito do Firebase tem cota de leituras por dia, e cada venda lida
+// conta uma. Por isso:
+// - as vendas de um período ficam um minuto em memória (o resumo do dia sai
+//   das vendas do mês, e trocar de aba não lê de novo);
+// - a primeira e a última compra de cada cliente, que precisam do histórico
+//   inteiro, ficam guardadas no aparelho por 12 horas.
+const PERIOD_CACHE_MS = 60 * 1000
+const HISTORY_CACHE_KEY = 'clientPurchaseHistory'
+const HISTORY_CACHE_MS = 12 * 60 * 60 * 1000
 
 export type PaymentTotals = Record<PaymentCategory, { valor: number; qtd: number }>
 
@@ -49,12 +60,54 @@ export type AnalysisPeriod = 'MES_ATUAL' | '3_MESES' | 'CUSTOM'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-async function getSalesBetween(start: Date, end: Date): Promise<Sale[]> {
-  const sales = await getDocuments<Sale>(COLLECTION, [
+const periodCache = new Map<string, { at: number; sales: Promise<Sale[]> }>()
+
+/** Vendas não canceladas do período */
+function getSalesBetween(start: Date, end: Date): Promise<Sale[]> {
+  const key = `${start.getTime()}-${end.getTime()}`
+  const cached = periodCache.get(key)
+  if (cached && Date.now() - cached.at < PERIOD_CACHE_MS) return cached.sales
+
+  const sales = getDocuments<Sale>(COLLECTION, [
     where('createdAt', '>=', Timestamp.fromDate(start)),
     where('createdAt', '<=', Timestamp.fromDate(end)),
-  ])
-  return sales.filter((sale) => !isCanceled(sale))
+  ]).then((list) => list.filter((sale) => !isCanceled(sale)))
+  periodCache.set(key, { at: Date.now(), sales })
+  sales.catch(() => periodCache.delete(key))
+  return sales
+}
+
+function monthRange(date: Date) {
+  return {
+    start: new Date(date.getFullYear(), date.getMonth(), 1),
+    end: new Date(date.getFullYear(), date.getMonth() + 1, 0, 23, 59, 59, 999),
+  }
+}
+
+/** Primeira e última compra (em ms) de cada cliente, pelo nome */
+type PurchaseHistory = Record<string, [number, number]>
+
+function addToHistory(history: PurchaseHistory, sales: Sale[]) {
+  for (const sale of sales) {
+    const cliente = (sale.clienteNome || '').trim()
+    const time = toDate(sale.createdAt)?.getTime()
+    if (!cliente || time === undefined) continue
+    const h = history[cliente]
+    if (!h) history[cliente] = [time, time]
+    else history[cliente] = [Math.min(h[0], time), Math.max(h[1], time)]
+  }
+}
+
+async function getPurchaseHistory(): Promise<PurchaseHistory> {
+  const cached = await getCache<PurchaseHistory>(HISTORY_CACHE_KEY).catch(() => null)
+  if (cached) return cached
+
+  const allSales = (await getDocuments<Sale>(COLLECTION, [orderBy('createdAt', 'asc')]))
+    .filter((sale) => !isCanceled(sale))
+  const history: PurchaseHistory = {}
+  addToHistory(history, allSales)
+  await setCache(HISTORY_CACHE_KEY, history, HISTORY_CACHE_MS).catch(() => {})
+  return history
 }
 
 function emptyPaymentTotals(): PaymentTotals {
@@ -106,21 +159,25 @@ function summarize(sales: Sale[]): PeriodSummary {
 }
 
 export async function getDailySummary(date: Date): Promise<PeriodSummary> {
-  const start = new Date(date.getFullYear(), date.getMonth(), date.getDate())
-  const end = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999)
-  return summarize(await getSalesBetween(start, end))
+  const { start, end } = monthRange(date)
+  const monthSales = await getSalesBetween(start, end)
+  return summarize(
+    monthSales.filter((sale) => {
+      const d = toDate(sale.createdAt)
+      return !!d && d.getDate() === date.getDate()
+    })
+  )
 }
 
 export async function getMonthlySummary(date: Date): Promise<PeriodSummary> {
-  const start = new Date(date.getFullYear(), date.getMonth(), 1)
-  const end = new Date(date.getFullYear(), date.getMonth() + 1, 0, 23, 59, 59, 999)
+  const { start, end } = monthRange(date)
   return summarize(await getSalesBetween(start, end))
 }
 
 function analysisRange(period: AnalysisPeriod, startDate?: string, endDate?: string) {
   const now = new Date()
   const endOfThisMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999)
-  if (period === 'MES_ATUAL') return { start: new Date(now.getFullYear(), now.getMonth(), 1), end: endOfThisMonth }
+  if (period === 'MES_ATUAL') return monthRange(now)
   if (period === '3_MESES') return { start: new Date(now.getFullYear(), now.getMonth() - 2, 1), end: endOfThisMonth }
   if (!startDate || !endDate) throw new Error('Informe as datas de início e fim')
   return { start: new Date(`${startDate}T00:00:00`), end: new Date(`${endDate}T23:59:59.999`) }
@@ -134,25 +191,10 @@ export async function getAdvancedAnalysis(
   const now = new Date()
   const { start: dtInicio, end: dtFim } = analysisRange(period, startDate, endDate)
 
-  // Primeira e última compra de cada cliente olham o histórico inteiro
-  const allSales = (await getDocuments<Sale>(COLLECTION, [orderBy('createdAt', 'asc')]))
-    .filter((sale) => !isCanceled(sale))
-  const periodSales = await getSalesBetween(dtInicio, dtFim)
-
-  const historicoClientes: Record<string, { primeiraCompra: Date; ultimaCompra: Date }> = {}
-  for (const sale of allSales) {
-    const cliente = (sale.clienteNome || '').trim()
-    const dataVenda = toDate(sale.createdAt)
-    if (!cliente || !dataVenda) continue
-
-    const h = historicoClientes[cliente]
-    if (!h) {
-      historicoClientes[cliente] = { primeiraCompra: dataVenda, ultimaCompra: dataVenda }
-    } else {
-      if (dataVenda < h.primeiraCompra) h.primeiraCompra = dataVenda
-      if (dataVenda > h.ultimaCompra) h.ultimaCompra = dataVenda
-    }
-  }
+  const [savedHistory, periodSales] = await Promise.all([getPurchaseHistory(), getSalesBetween(dtInicio, dtFim)])
+  // O histórico guardado pode ter até 12h: as vendas do período, recém-lidas, completam
+  const history: PurchaseHistory = { ...savedHistory }
+  addToHistory(history, periodSales)
 
   const clientesMap: Record<string, { nome: string; qtd: number; total: number }> = {}
   const tiposMap: Record<string, { tipo: string; qtd: number; total: number; countVendas: number }> = {}
@@ -217,12 +259,12 @@ export async function getAdvancedAnalysis(
   const clientesNovos: string[] = []
   let clientesRecorrentes = 0
 
-  for (const [cliente, h] of Object.entries(historicoClientes)) {
-    const diasSemComprar = Math.floor((now.getTime() - h.ultimaCompra.getTime()) / DAY_MS)
-    if (h.ultimaCompra < trintaDiasAtras) clientesInativos30.push({ nome: cliente, diasSemComprar })
-    if (h.ultimaCompra < sessentaDiasAtras) clientesSumidos.push({ nome: cliente, diasSemComprar })
-    if (h.primeiraCompra >= dtInicio && h.primeiraCompra <= dtFim) clientesNovos.push(cliente)
-    if (clientesMap[cliente] && h.primeiraCompra < dtInicio) clientesRecorrentes++
+  for (const [cliente, [primeira, ultima]] of Object.entries(history)) {
+    const diasSemComprar = Math.floor((now.getTime() - ultima) / DAY_MS)
+    if (ultima < trintaDiasAtras.getTime()) clientesInativos30.push({ nome: cliente, diasSemComprar })
+    if (ultima < sessentaDiasAtras.getTime()) clientesSumidos.push({ nome: cliente, diasSemComprar })
+    if (primeira >= dtInicio.getTime() && primeira <= dtFim.getTime()) clientesNovos.push(cliente)
+    if (clientesMap[cliente] && primeira < dtInicio.getTime()) clientesRecorrentes++
   }
 
   clientesInativos30.sort((a, b) => b.diasSemComprar - a.diasSemComprar)
