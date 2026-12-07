@@ -9,6 +9,8 @@ import Card from '../components/common/Card'
 import Input from '../components/common/Input'
 import Button from '../components/common/Button'
 import ClientTypeSelect from '../components/common/ClientTypeSelect'
+import WhatsAppContactsCard from '../components/Cadastro/WhatsAppContactsCard'
+import { WhatsAppContact, setContactStatus, suggestedAddress } from '../services/firebase/whatsapp'
 import './CadastroPage.css'
 
 function isValidName(name: string): boolean {
@@ -33,6 +35,8 @@ export default function CadastroPage() {
   const [nascimento, setNascimento] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [addresses, setAddresses] = useState<ClientAddress[]>([])
+  /** Contato do WhatsApp que está sendo cadastrado agora */
+  const [whatsappContactId, setWhatsappContactId] = useState<string | null>(null)
 
   const resetForm = () => {
     setNome('')
@@ -42,6 +46,7 @@ export default function CadastroPage() {
     setTipo('')
     setSelectedClient(null)
     setAddresses([])
+    setWhatsappContactId(null)
   }
 
   const handleSelectClient = (client: Client) => {
@@ -61,6 +66,21 @@ export default function CadastroPage() {
   useEffect(() => {
     if (exactMatch) handleSelectClient(exactMatch)
   }, [exactMatch])
+
+  const handleUseWhatsAppContact = (contact: WhatsAppContact) => {
+    setSearchTerm('')
+    clearSearch()
+    resetForm()
+    const enderecoSugerido = suggestedAddress(contact)
+    setNome(contact.sugestao?.nome || contact.nomePerfil || '')
+    setTelefone(contact.telefone)
+    setEndereco(enderecoSugerido)
+    if (enderecoSugerido && contact.localizacao) {
+      setAddresses([{ ...principalAddress(enderecoSugerido), ...contact.localizacao }])
+    }
+    setWhatsappContactId(contact.id)
+    document.getElementById('cadastro-form')?.scrollIntoView({ behavior: 'smooth' })
+  }
 
   const handleSearchChange = (value: string) => {
     setSearchTerm(value)
@@ -110,6 +130,10 @@ export default function CadastroPage() {
         alert('✅ Cadastro de ' + nome + ' atualizado!')
       } else {
         await createClient(clientData)
+        if (whatsappContactId) {
+          await setContactStatus(whatsappContactId, 'CADASTRADO').catch((err) =>
+            console.error('Erro ao atualizar contato do WhatsApp:', err))
+        }
         alert('✅ Cliente ' + nome + ' cadastrado com sucesso!')
       }
 
@@ -150,6 +174,8 @@ export default function CadastroPage() {
         <h2 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '20px', borderBottom: '1px solid var(--gray-border)', paddingBottom: '10px' }}>
           Cadastro de Cliente
         </h2>
+
+        <WhatsAppContactsCard clients={clients} onUse={handleUseWhatsAppContact} />
 
         <div className="client-count-summary">
           <div>
@@ -214,6 +240,13 @@ export default function CadastroPage() {
             </div>
           )}
         </div>
+
+        <div id="cadastro-form" />
+        {whatsappContactId && (
+          <div className="cadastro-whatsapp-hint">
+            <i className="fa-brands fa-whatsapp"></i> Confira os dados que vieram do WhatsApp e toque em SALVAR.
+          </div>
+        )}
 
         <Input
           label="Nome Completo"

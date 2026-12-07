@@ -129,3 +129,12 @@
   grid-template-columns: 1fr 1fr;
   gap: var(--spacing-sm);
 }
+
+.cadastro-whatsapp-hint {
+  margin-bottom: 12px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: #dcf8c6;
+  font-size: 13px;
+  font-weight: 600;
+}

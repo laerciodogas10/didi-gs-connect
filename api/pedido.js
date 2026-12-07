@@ -8,6 +8,8 @@
 import { createHash } from 'node:crypto'
 import { Timestamp } from 'firebase-admin/firestore'
 import { adminDb } from './_lib/firebaseAdmin.js'
+import { findClientIdByPhone } from './_lib/clients.js'
+import { sendTelegram } from './_lib/telegram.js'
 import { businessStatus, phoneKey, telegramMessage, validateOrder } from './_lib/pedido.js'
 
 const RATE_WINDOW_MS = 60 * 60 * 1000
@@ -39,19 +41,6 @@ function clientIp(req) {
 function recentHits(snap, nowMs) {
   const hits = snap.exists ? snap.data().hits || [] : []
   return hits.filter((ms) => nowMs - ms < RATE_WINDOW_MS)
-}
-
-/**
- * Clientes antigos não estão no phoneIndex: procura o telefone nos formatos
- * em que ele pode estar gravado (com ou sem o 9, com ou sem DDD e 55).
- * Lê só os clientes que batem, não a base toda (o plano gratuito tem cota diária).
- */
-async function findClientIdByPhone(db, key) {
-  const ddd = key.slice(0, 2)
-  const last8 = key.slice(2)
-  const formats = [`${ddd}9${last8}`, key, `55${ddd}9${last8}`, `55${key}`, `9${last8}`, last8]
-  const snap = await db.collection('clients').where('telefone', 'in', formats).select('telefone').get()
-  return snap.empty ? null : snap.docs[0].id
 }
 
 function addressEntry(order) {
@@ -150,30 +139,6 @@ async function saveOrder(db, order, ipHash) {
   })
 }
 
-/** Falha no Telegram não pode perder o pedido, que já está gravado */
-async function notifyTelegram(order) {
-  const { TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID } = process.env
-  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
-    console.warn('Telegram não configurado')
-    return
-  }
-  try {
-    const response = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: TELEGRAM_CHAT_ID,
-        text: telegramMessage(order),
-        disable_web_page_preview: true,
-      }),
-      signal: AbortSignal.timeout(5000),
-    })
-    if (!response.ok) console.warn('Telegram respondeu', response.status, await response.text())
-  } catch (err) {
-    console.warn('Erro ao avisar no Telegram:', err)
-  }
-}
-
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
   try {
@@ -196,7 +161,8 @@ export default async function handler(req, res) {
 
     const ipHash = createHash('sha256').update(clientIp(req)).digest('hex').slice(0, 32)
     const id = await saveOrder(db, result.order, ipHash)
-    await notifyTelegram(result.order)
+    // Falha no Telegram não pode perder o pedido, que já está gravado
+    await sendTelegram(telegramMessage(result.order))
     res.status(201).json({ id })
   } catch (err) {
     if (err instanceof OrderError) {

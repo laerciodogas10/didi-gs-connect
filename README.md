@@ -36,6 +36,9 @@ Didi Gás é uma aplicação web progressiva (PWA) desenvolvida para gerenciar v
 - ✅ Classificação por tipo (Casa, Comércio, etc.)
 - ✅ Histórico de compras
 
+### WhatsApp
+- ✅ Contatos novos do WhatsApp do gás chegam ao Cadastro para confirmar (só leitura, API oficial da Meta). Configuração em [docs/WHATSAPP.md](docs/WHATSAPP.md)
+
 ### Gestão Financeira
 - ✅ Controle de fiados (créditos)
 - ✅ Baixa de pagamentos

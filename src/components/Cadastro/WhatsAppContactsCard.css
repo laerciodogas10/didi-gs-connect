@@ -1,0 +1,91 @@
+.wa-contacts {
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--gray-border);
+}
+
+.wa-contacts-title {
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 10px;
+  color: #128c7e;
+}
+
+.wa-contact {
+  border: 1px solid var(--gray-border);
+  border-left: 4px solid #25d366;
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.wa-contact-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.wa-contact-when {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.wa-contact-line {
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+
+.wa-contact-summary {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.wa-contact-warning {
+  font-size: 12px;
+  color: #b45309;
+  margin-top: 4px;
+}
+
+.wa-contact-toggle {
+  background: none;
+  border: 0;
+  padding: 6px 0;
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wa-conversation {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 260px;
+  overflow-y: auto;
+  margin-bottom: 8px;
+  padding: 6px;
+  background: #ece5dd;
+  border-radius: var(--radius-sm);
+}
+
+.wa-message {
+  max-width: 85%;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.wa-message-in {
+  align-self: flex-start;
+  background: #fff;
+}
+
+.wa-message-out {
+  align-self: flex-end;
+  background: #dcf8c6;
+}

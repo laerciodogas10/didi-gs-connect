@@ -1,1 +1,13 @@
-{"rewrites": [{"source": "/((?!api/).*)", "destination": "/"}]}
+{
+  "rewrites": [
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/"
+    }
+  ],
+  "functions": {
+    "api/whatsapp.js": {
+      "maxDuration": 30
+    }
+  }
+}

@@ -14,6 +14,7 @@
     "generate-pwa-assets": "node scripts/generate-ios-pwa-assets.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "@react-google-maps/api": "^2.20.8",
     "@types/leaflet": "^1.9.22",
     "csv-parse": "^5.5.2",

@@ -50,6 +50,25 @@ service cloud.firestore {
       allow create, delete: if false;
     }
 
+    // Collection: whatsappContatos
+    // Números novos que escreveram no WhatsApp do gás. Quem cria é a função
+    // api/whatsapp.js (Admin SDK); o app, com login, lê e marca como
+    // cadastrado ou ignorado. Tem conversa de cliente: nada público.
+    match /whatsappContatos/{telefone} {
+      allow read: if request.auth != null;
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.status in ['CADASTRADO', 'IGNORADO'];
+      allow create, delete: if false;
+    }
+
+    // Collection: whatsappConfig
+    // Quais contas da Meta estão ligadas. Só a função api/whatsapp-conectar.js grava.
+    match /whatsappConfig/{doc} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
     // phoneIndex e rateLimits: só a função api/pedido.js (Admin SDK) usa.
     // Sem regra aqui, ficam fechados para o navegador.
 

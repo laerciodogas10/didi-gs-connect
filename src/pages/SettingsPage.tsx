@@ -7,6 +7,7 @@ import Button from '../components/common/Button'
 import Input from '../components/common/Input'
 import UploadSection from '../components/Settings/UploadSection'
 import HolidaySection from '../components/Settings/HolidaySection'
+import WhatsAppSection from '../components/Settings/WhatsAppSection'
 import './SettingsPage.css'
 
 export default function SettingsPage() {
@@ -322,6 +323,8 @@ export default function SettingsPage() {
         </div>
 
         <HolidaySection />
+
+        <WhatsAppSection />
 
         <div className="settings-section">
           <div className="settings-section-header">
