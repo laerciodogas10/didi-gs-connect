@@ -138,3 +138,78 @@
   line-height: 18px;
   text-align: center;
 }
+
+/* Menu "Mais" */
+.nav-more-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  background: rgba(15, 23, 42, 0.35);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: nav-more-fade 0.15s ease-out;
+}
+
+.nav-more-sheet {
+  width: 100%;
+  max-width: 800px;
+  background: var(--white);
+  border-radius: 20px 20px 0 0;
+  padding: 10px 16px calc(64px + 16px + env(safe-area-inset-bottom, 0));
+  box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.18);
+  animation: nav-more-up 0.18s ease-out;
+}
+
+.nav-more-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--gray-border);
+  margin: 0 auto 14px;
+}
+
+.nav-more-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.nav-more-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 14px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--gray-light);
+  color: var(--text-dark);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  min-width: 0;
+  text-align: left;
+}
+
+.nav-more-item i {
+  font-size: 22px;
+  width: 26px;
+  text-align: center;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.nav-more-item.active {
+  background: rgba(11, 102, 216, 0.1);
+  color: var(--primary);
+}
+
+@keyframes nav-more-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes nav-more-up {
+  from { transform: translateY(24px); }
+  to { transform: translateY(0); }
+}

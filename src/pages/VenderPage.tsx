@@ -10,6 +10,7 @@ import { readClipboard } from '../utils/clipboard'
 import { findClientByName, matchesClientExactly } from '../domain/client'
 import { NewSale, PAYMENT_METHODS, SaleEntry, isCanceled, isFiado, paymentStyle } from '../domain/sale'
 import { Product } from '../domain/product'
+import { VasilhameMode, isWaterProduct } from '../domain/stock'
 import Card from '../components/common/Card'
 import Button from '../components/common/Button'
 import Input from '../components/common/Input'
@@ -65,6 +66,7 @@ export default function VenderPage() {
   const [quantity, setQuantity] = useState(1)
   const [selectedAddressId, setSelectedAddressId] = useState<string | undefined>(undefined)
   const [paymentMethod, setPaymentMethod] = useState<string>(PAYMENT_METHODS.DINHEIRO)
+  const [vasilhame, setVasilhame] = useState<VasilhameMode>('troca')
   const [fiadoDate, setFiadoDate] = useState(getDefaultDate)
   const [fiadoTime, setFiadoTime] = useState(getDefaultTime)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -133,6 +135,7 @@ export default function VenderPage() {
     setClientName('')
     setQuantity(1)
     setPaymentMethod(PAYMENT_METHODS.DINHEIRO)
+    setVasilhame('troca')
     setFiadoDate(getDefaultDate())
     setFiadoTime(getDefaultTime())
   }
@@ -171,6 +174,7 @@ export default function VenderPage() {
       latitude: currentLocation.latitude,
       longitude: currentLocation.longitude,
       enderecoId: selectedAddressId,
+      vasilhame: isWaterProduct(selectedProduct.nome) ? undefined : vasilhame,
     }
     const lembrete = isFiado(sale)
       ? { dataLembrete: fiadoDate, horaLembrete: fiadoTime }
@@ -368,6 +372,37 @@ export default function VenderPage() {
               <PaymentSelector selected={paymentMethod} onSelect={setPaymentMethod} />
             </div>
           </div>
+
+          {selectedProduct && !isWaterProduct(selectedProduct.nome) && (
+            <div style={{ marginBottom: '16px' }}>
+              <label className="label-title">VASILHAME</label>
+              <div className="vasilhame-toggle" role="radiogroup" aria-label="Vasilhame">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={vasilhame === 'troca'}
+                  className={`vasilhame-option ${vasilhame === 'troca' ? 'active' : ''}`}
+                  onClick={() => setVasilhame('troca')}
+                >
+                  <i className="fa-solid fa-right-left"></i> Troca
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={vasilhame === 'emprestado'}
+                  className={`vasilhame-option emprestado ${vasilhame === 'emprestado' ? 'active' : ''}`}
+                  onClick={() => setVasilhame('emprestado')}
+                >
+                  <i className="fa-solid fa-handshake"></i> Emprestado
+                </button>
+              </div>
+              {vasilhame === 'emprestado' && (
+                <div className="vasilhame-hint">
+                  O cliente leva sem entregar o vazio. Fica na lista de emprestados do Estoque até devolver.
+                </div>
+              )}
+            </div>
+          )}
 
           {isFiado({ formaPagto: paymentMethod }) && (
             <div style={{ marginBottom: '16px' }}>

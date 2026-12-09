@@ -38,6 +38,8 @@ export interface Sale {
   latitude?: string
   longitude?: string
   enderecoId?: string
+  /** Gás: o cliente entregou o vazio (troca, padrão) ou levou o vasilhame emprestado */
+  vasilhame?: 'troca' | 'emprestado'
   createdAt?: Timestamp | Date
   updatedAt?: Timestamp | Date
 }
@@ -45,7 +47,7 @@ export interface Sale {
 /** O que quem registra uma venda informa; totais e status são calculados em createSale. */
 export type NewSale = Pick<
   Sale,
-  'clienteId' | 'clienteNome' | 'formaPagto' | 'tipoCliente' | 'latitude' | 'longitude' | 'enderecoId'
+  'clienteId' | 'clienteNome' | 'formaPagto' | 'tipoCliente' | 'latitude' | 'longitude' | 'enderecoId' | 'vasilhame'
 > & {
   items: SaleItem[]
   telefone?: string
