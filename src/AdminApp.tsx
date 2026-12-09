@@ -7,6 +7,7 @@ import FiadosPage from './pages/FiadosPage'
 import EstatisticasPage from './pages/EstatisticasPage'
 import CadastroPage from './pages/CadastroPage'
 import SettingsPage from './pages/SettingsPage'
+import EstoquePage from './pages/EstoquePage'
 import ProtectedRoute from './components/common/ProtectedRoute'
 import Layout from './components/common/Layout'
 import PWAUpdatePrompt from './components/common/PWAUpdatePrompt'
@@ -23,6 +24,7 @@ function ProtectedPages() {
           <Route path="fiados" element={<FiadosPage />} />
           <Route path="estatisticas" element={<EstatisticasPage />} />
           <Route path="cadastro" element={<CadastroPage />} />
+          <Route path="estoque" element={<EstoquePage />} />
           <Route path="settings" element={<SettingsPage />} />
         </Routes>
       </Layout>

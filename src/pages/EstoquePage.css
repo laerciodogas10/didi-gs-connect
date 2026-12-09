@@ -1,0 +1,375 @@
+.estoque-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 16px;
+}
+
+/* Navegação de dia */
+.estoque-daynav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--text-dark);
+}
+
+.estoque-daynav button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--gray-border);
+  background: var(--white);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.estoque-daynav button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Totais */
+.estoque-totals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.estoque-total {
+  background: var(--white);
+  border-radius: var(--radius-md);
+  padding: 12px 8px;
+  text-align: center;
+  border: 1px solid var(--gray-border);
+  border-top-width: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.estoque-total.cheios { border-top-color: var(--primary); }
+.estoque-total.vazios { border-top-color: var(--text-muted); }
+.estoque-total.emprestados { border-top-color: var(--laranja); }
+
+.estoque-total-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+.estoque-total-value {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--text-dark);
+  line-height: 1.1;
+}
+
+.estoque-total.cheios .estoque-total-value { color: var(--primary); }
+.estoque-total.emprestados .estoque-total-value { color: #c2581d; }
+
+.estoque-totals-caption {
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: -4px;
+}
+
+.estoque-warning {
+  background: var(--warning-light);
+  color: #92400e;
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Ações */
+.estoque-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.estoque-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 6px;
+  border-radius: var(--radius-md);
+  border: none;
+  background: var(--white);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-dark);
+  cursor: pointer;
+}
+
+.estoque-action i {
+  font-size: 20px;
+}
+
+.estoque-action.carga i { color: var(--primary); }
+.estoque-action.emprestar i { color: var(--laranja); }
+.estoque-action.contagem i { color: var(--success); }
+
+.estoque-action:active {
+  transform: scale(0.97);
+}
+
+/* Cards */
+.estoque-card-title {
+  font-size: 14px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 0 0 8px;
+}
+
+.estoque-timeline {
+  display: flex;
+  flex-direction: column;
+}
+
+.estoque-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--gray-light);
+}
+
+.estoque-row:last-child {
+  border-bottom: none;
+}
+
+.estoque-row-edge {
+  background: var(--gray-light);
+  margin: 0 -8px;
+  padding: 9px 8px;
+  border-radius: var(--radius-sm);
+  border-bottom: none;
+}
+
+.estoque-row-time {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  width: 38px;
+  flex-shrink: 0;
+}
+
+.estoque-row-icon {
+  width: 18px;
+  text-align: center;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.kind-venda .estoque-row-icon { color: var(--laranja); }
+.kind-carga .estoque-row-icon { color: var(--primary); }
+.kind-contagem .estoque-row-icon { color: var(--success); }
+.kind-emprestimo .estoque-row-icon { color: #c2581d; }
+.kind-devolucao .estoque-row-icon { color: var(--success); }
+
+.estoque-row-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.estoque-row-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-dark);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.estoque-row-detail {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.estoque-row-delta,
+.estoque-row-level {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-dark);
+  white-space: nowrap;
+}
+
+.estoque-row-delta .up { color: var(--success); }
+.estoque-row-delta .down { color: var(--danger); }
+
+.estoque-row-delete {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  padding: 4px;
+  cursor: pointer;
+}
+
+.estoque-row-empty {
+  padding: 12px 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* Emprestados */
+.estoque-loan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--gray-light);
+}
+
+.estoque-loan:last-child {
+  border-bottom: none;
+}
+
+.estoque-loan-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.estoque-loan-name {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--text-dark);
+}
+
+.estoque-loan-detail {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.estoque-loan-detail .late {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+/* Formulários */
+.estoque-first h2 {
+  font-size: 18px;
+  margin: 0 0 6px;
+  color: var(--text-dark);
+}
+
+.estoque-first p {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin: 0 0 14px;
+}
+
+.estoque-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.estoque-number-field,
+.estoque-text-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.estoque-stepper {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--gray-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--white);
+}
+
+.estoque-stepper button {
+  width: 44px;
+  border: none;
+  background: var(--gray-light);
+  color: var(--text-dark);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.estoque-stepper input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 800;
+  padding: 8px 0;
+  color: var(--text-dark);
+  -moz-appearance: textfield;
+}
+
+.estoque-stepper input::-webkit-outer-spin-button,
+.estoque-stepper input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.estoque-text-field input {
+  border: 1px solid var(--gray-border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  font-size: 16px;
+  text-transform: none;
+  font-weight: 500;
+  color: var(--text-dark);
+}
+
+.estoque-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.estoque-seg button {
+  padding: 10px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--gray-border);
+  background: var(--white);
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.estoque-seg button.active {
+  border-color: var(--laranja);
+  color: #c2581d;
+  background: rgba(242, 136, 75, 0.12);
+}
+
+.estoque-modal-hint {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 4px 0 14px;
+}
+
+.estoque-empty {
+  text-align: center;
+}

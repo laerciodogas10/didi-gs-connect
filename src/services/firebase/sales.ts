@@ -16,6 +16,9 @@ import {
 } from '../../domain/sale'
 import { getClientByName } from './clients'
 import { notifyFiadoReminder } from '../google'
+import { cancelLoansForSale, createLoanForSale, invalidateStockAfter } from './stock'
+import { gasQuantity } from '../../domain/stock'
+import { localDateKey, toDate } from '../../utils/formatters'
 
 const COLLECTION = 'sales'
 
@@ -42,6 +45,20 @@ export async function createSale(data: NewSale, options: CreateSaleOptions = {})
 
   const id = await addDocument<Sale>(COLLECTION, sale, options.createdAt)
 
+  // Estoque: o vasilhame emprestado fica na lista até o cliente devolver.
+  // Uma venda com data antiga (importada / enviada depois) muda os dias seguintes.
+  try {
+    const botijoes = gasQuantity(sale as Sale)
+    if (sale.vasilhame === 'emprestado' && botijoes > 0) {
+      await createLoanForSale(id, sale as Sale, botijoes, options.createdAt)
+    }
+    if (options.createdAt && localDateKey(options.createdAt) !== localDateKey(new Date())) {
+      await invalidateStockAfter(options.createdAt)
+    }
+  } catch (err) {
+    console.error('Erro ao atualizar o estoque da venda:', err)
+  }
+
   if (options.lembrete) {
     notifyFiadoReminder({
       clienteNome: data.clienteNome,
@@ -64,7 +81,17 @@ export async function getSalesHistory(limitCount: number = 80): Promise<SaleEntr
 }
 
 export async function cancelSale(id: string): Promise<void> {
-  return updateDocument<Sale>(COLLECTION, id, { status: 'CANCELADO' })
+  const sale = await getDocument<Sale>(COLLECTION, id)
+  await updateDocument<Sale>(COLLECTION, id, { status: 'CANCELADO' })
+
+  // Estoque: a venda cancelada devolve o botijão; o empréstimo dela some
+  try {
+    if (sale?.vasilhame === 'emprestado') await cancelLoansForSale(id)
+    const date = toDate(sale?.createdAt)
+    if (date) await invalidateStockAfter(date)
+  } catch (err) {
+    console.error('Erro ao atualizar o estoque do cancelamento:', err)
+  }
 }
 
 /** Fiados ainda não recebidos, mais recentes primeiro */
